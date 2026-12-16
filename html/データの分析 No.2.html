@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スイーツラボ・マキマキ 〜データ分析レッスン〜</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #FFF8EC;
+      background-image:
+        radial-gradient(#FDE2E4 2px, transparent 2px),
+        radial-gradient(#FDE68A 1.5px, #FFF8EC 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #4A2C2A;
+    }
+
+    /* スイーツカフェ風カード */
+    .cafe-card {
+      background: #FFFFFF;
+      border: 3px solid #FBCFE8;
+      box-shadow: 0 6px 0 #F9A8D4, 0 10px 24px rgba(74, 44, 42, 0.08);
+      border-radius: 22px;
+    }
+
+    /* カフェ風メッセージボックス */
+    .cafe-dialogue {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF3E0 100%);
+      border: 3px solid #F59E0B;
+      box-shadow: 0 6px 0 #D97706, 0 10px 20px rgba(74, 44, 42, 0.12);
+      border-radius: 20px;
+      color: #4A2C2A;
+    }
+
+    /* キーワードハイライト */
+    .kw {
+      display: inline-block;
+      background: linear-gradient(transparent 58%, #FDE047 58%);
+      font-weight: 800;
+      color: #9D174D;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    /* 数式スタイル */
+    .math-bar {
+      display: inline-block;
+      border-top: 2px solid currentColor;
+      line-height: 1.05;
+      padding-top: 1px;
+      font-style: italic;
+      font-family: Georgia, serif;
+    }
+    .math-var {
+      font-style: italic;
+      font-family: Georgia, serif;
+      font-weight: bold;
+    }
+
+    /* アニメーション */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSoft 2.8s ease-in-out infinite;
+    }
+    @keyframes wiggleCute {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.06); }
+      50% { transform: rotate(6deg) scale(1.06); }
+      75% { transform: rotate(-4deg) scale(1.03); }
+    }
+    .animate-wiggle {
+      animation: wiggleCute 0.45s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* カフェ風ぷっくりボタン */
+    .cafe-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(74, 44, 42, 0.22);
+    }
+    .cafe-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(74, 44, 42, 0.22);
+    }
+
+    /* 紙吹雪 */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.8s linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー＆ナビゲーションタブ -->
+  <header class="bg-[#4A2C2A] text-white shadow-md sticky top-0 z-40 border-b-4 border-[#F59E0B]">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🍓</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-[#FFF8EC] leading-tight">
+            スイーツラボ・マキマキ
+          </h1>
+          <p class="text-[11px] text-pink-200 font-bold">高校数学Ⅰ「データの分析」インタラクティブ教材</p>
+        </div>
+      </div>
+
+      <!-- 6つのステップタブ -->
+      <nav class="flex flex-wrap items-center gap-1 sm:gap-1.5" id="stepNav">
+        <!-- JSで動的生成 -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 py-4 flex flex-col gap-4">
+
+    <!-- キャラクター紹介エリア（カフェの店頭風・バトル要素なし） -->
+    <section class="relative rounded-3xl overflow-hidden border-3 border-[#F59E0B] bg-gradient-to-b from-[#FFF1F2] via-[#FFF8EC] to-[#FEF3C7] shadow-md px-4 py-3">
+      <!-- ストライプのオーニング風デコ -->
+      <div class="absolute top-0 left-0 right-0 h-3 opacity-80"
+        style="background: repeating-linear-gradient(90deg, #FB7185 0px, #FB7185 18px, #FFFFFF 18px, #FFFFFF 36px);">
+      </div>
+
+      <div class="relative z-10 pt-2 grid grid-cols-2 gap-3 sm:gap-6 items-center">
+        <!-- クレペリオン -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 bg-white/80 rounded-2xl p-2.5 border-2 border-pink-200">
+          <div id="svgCreperionWrap" class="w-20 h-20 sm:w-24 sm:h-24 animate-float cursor-pointer shrink-0" onclick="pokeCharacter('creperion')" title="クリックしてみよう！">
+            <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow">
+              <ellipse cx="62" cy="142" rx="12" ry="7" fill="#D97706"/>
+              <ellipse cx="98" cy="142" rx="12" ry="7" fill="#D97706"/>
+              <rect x="38" y="55" width="84" height="82" rx="22" fill="#FDE68A" stroke="#B45309" stroke-width="4"/>
+              <ellipse cx="60" cy="80" rx="10" ry="6" fill="#F59E0B" opacity="0.35"/>
+              <ellipse cx="102" cy="115" rx="12" ry="7" fill="#F59E0B" opacity="0.35"/>
+              <ellipse cx="115" cy="96" rx="11" ry="30" fill="#FFFBEB" stroke="#B45309" stroke-width="3"/>
+              <path d="M115 76 C122 85, 108 105, 115 116" fill="none" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/>
+              <path d="M40 65 Q55 82 70 68 Q85 84 100 68 Q112 78 120 65 L120 58 Q80 48 40 58 Z" fill="#FB7185"/>
+              <path d="M52 56 Q80 18 108 56 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+              <path d="M62 46 Q80 28 98 46" fill="none" stroke="#F1F5F9" stroke-width="3" stroke-linecap="round"/>
+              <path d="M50 54 C46 38, 64 36, 66 52 Z" fill="#E11D48" stroke="#9F1239" stroke-width="2"/>
+              <path d="M110 54 C114 38, 96 36, 94 52 Z" fill="#E11D48" stroke="#9F1239" stroke-width="2"/>
+              <circle cx="65" cy="96" r="6" fill="#4A2C2A"/>
+              <circle cx="63" cy="94" r="2" fill="#FFFFFF"/>
+              <circle cx="93" cy="96" r="6" fill="#4A2C2A"/>
+              <circle cx="91" cy="94" r="2" fill="#FFFFFF"/>
+              <ellipse cx="55" cy="104" rx="6" ry="3.5" fill="#FDA4AF"/>
+              <ellipse cx="103" cy="104" rx="6" ry="3.5" fill="#FDA4AF"/>
+              <path d="M73 102 Q79 108 85 102" fill="none" stroke="#4A2C2A" stroke-width="3" stroke-linecap="round"/>
+              <!-- ワッフル -->
+              <g transform="translate(8, 74)">
+                <path d="M6 10 L32 10 L32 36 Q19 50 6 36 Z" fill="#F59E0B" stroke="#92400E" stroke-width="3"/>
+                <line x1="14" y1="12" x2="14" y2="40" stroke="#B45309" stroke-width="2"/>
+                <line x1="24" y1="12" x2="24" y2="40" stroke="#B45309" stroke-width="2"/>
+                <line x1="8" y1="22" x2="30" y2="22" stroke="#B45309" stroke-width="2"/>
+                <line x1="8" y1="32" x2="30" y2="32" stroke="#B45309" stroke-width="2"/>
+              </g>
+              <!-- 泡立て器 -->
+              <g transform="translate(122, 60) rotate(18)">
+                <rect x="8" y="34" width="7" height="22" rx="3" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+                <ellipse cx="11.5" cy="20" rx="10" ry="16" fill="none" stroke="#64748B" stroke-width="2.5"/>
+                <ellipse cx="11.5" cy="20" rx="5" ry="16" fill="none" stroke="#94A3B8" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="text-center sm:text-left">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[10px] font-extrabold mb-0.5">先生役</span>
+            <div class="font-extrabold text-sm sm:text-base text-[#4A2C2A]">🍓 クレペリオン</div>
+            <div class="text-[11px] text-slate-500">タップでおしゃべりするペリ！</div>
+          </div>
+        </div>
+
+        <!-- ギャンクレペ -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 bg-white/80 rounded-2xl p-2.5 border-2 border-amber-200">
+          <div id="svgGyancrepeWrap" class="w-20 h-20 sm:w-24 sm:h-24 animate-float cursor-pointer shrink-0" style="animation-delay: 0.6s;" onclick="pokeCharacter('gyancrepe')" title="クリックしてみよう！">
+            <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow">
+              <ellipse cx="66" cy="143" rx="11" ry="6" fill="#D97706"/>
+              <ellipse cx="94" cy="143" rx="11" ry="6" fill="#D97706"/>
+              <path d="M40 62 L120 62 L102 138 Q80 144 58 138 Z" fill="#FCD34D" stroke="#B45309" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M40 62 L85 95 L120 62" fill="none" stroke="#D97706" stroke-width="3"/>
+              <path d="M44 62 Q80 10 116 62 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+              <path d="M58 45 Q70 55 80 42 Q90 54 102 44" fill="none" stroke="#5C3A21" stroke-width="4" stroke-linecap="round"/>
+              <path d="M48 60 C44 45, 60 44, 62 58 Z" fill="#E11D48"/>
+              <path d="M112 60 C116 45, 100 44, 98 58 Z" fill="#E11D48"/>
+              <path d="M58 92 L72 96 L59 101 Z" fill="#4A2C2A"/>
+              <path d="M102 92 L88 96 L101 101 Z" fill="#4A2C2A"/>
+              <circle cx="64" cy="96" r="2" fill="#FFFFFF"/>
+              <circle cx="96" cy="96" r="2" fill="#FFFFFF"/>
+              <path d="M70 108 Q80 118 90 108 Z" fill="#E11D48" stroke="#4A2C2A" stroke-width="2.5"/>
+              <g transform="translate(8, 72) rotate(-14)">
+                <rect x="0" y="0" width="28" height="38" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+                <text x="5" y="13" font-size="10" font-weight="bold" fill="#0F172A">A</text>
+                <text x="8" y="29" font-size="16" fill="#0F172A">♠</text>
+              </g>
+              <g transform="translate(120, 90) rotate(12)">
+                <rect x="0" y="0" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="7" cy="7" r="2.2" fill="#E11D48"/>
+                <circle cx="19" cy="7" r="2.2" fill="#0F172A"/>
+                <circle cx="13" cy="13" r="2.2" fill="#E11D48"/>
+                <circle cx="7" cy="19" r="2.2" fill="#0F172A"/>
+                <circle cx="19" cy="19" r="2.2" fill="#0F172A"/>
+              </g>
+            </svg>
+          </div>
+          <div class="text-center sm:text-left">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold mb-0.5">気分屋タイプ</span>
+            <div class="font-extrabold text-sm sm:text-base text-[#4A2C2A]">🎲 ギャンクレペ</div>
+            <div class="text-[11px] text-slate-500">タップしてみなギャン！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- メインインタラクティブボード -->
+    <section id="stepContent" class="cafe-card p-4 sm:p-6 animate-pop">
+      <!-- JSで描画 -->
+    </section>
+
+    <!-- 下部カフェ風メッセージボックス＆次へボタン -->
+    <section class="cafe-dialogue p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex items-start gap-3">
+        <div id="speakerBadge" class="shrink-0 px-3 py-1 rounded-full bg-[#FB7185] text-white text-xs sm:text-sm font-extrabold shadow-sm">
+          クレペリオン
+        </div>
+        <p id="dialogueText" class="text-sm sm:text-base leading-relaxed font-bold flex-1">
+          ようこそ「スイーツラボ・マキマキ」へ！
+        </p>
+      </div>
+      <div id="commandArea" class="flex flex-wrap justify-end gap-2 pt-2 border-t-2 border-amber-200/70">
+        <!-- JSでボタン描画 -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // ▼ ここにGoogleフォームのURLを貼り付けてください ▼
+    // 例: const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/XXXX/viewform";
+    // ==========================================
+    const GOOGLE_FORM_URL = "https://forms.gle/Y2dEJcwQRMG8AQEJ8";
+
+    // ==========================================
+    // アプリ全体の状態管理
+    // ==========================================
+    const state = {
+      currentStep: 1, // 1..6
+      maxUnlocked: 1, // 初期状態は Step 1 のみ解放（正解で順番に解放）
+      // Step 1: 注文シミュレーション（過去5回のデータ表は最初に見せない）
+      s1Log: { c: [], g: [] },
+      s1Last: { c: null, g: null },
+      // Step 4: 2つのミッション達成状況（全クリアで Step 5 & ラボ解放）
+      s4Mission1: false,
+      s4Mission2: false,
+      // Step 5: Googleフォーム提出状態
+      s5Submitted: false,
+      // Lab Mode
+      labData: [8, 9, 10, 11, 12]
+    };
+
+    const STEPS = [
+      { id: 1, label: 'Step 1：注文シミュレーション' },
+      { id: 2, label: 'Step 2：平均値を計算' },
+      { id: 3, label: 'Step 3：偏差のナゾ' },
+      { id: 4, label: 'Step 4：分散と標準偏差' },
+      { id: 5, label: 'Step 5：確認テスト' },
+      { id: 6, label: '🧪 ラボ' }
+    ];
+
+    // ==========================================
+    // 統計計算ユーティリティ
+    // ==========================================
+    function mean(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function variance(arr) {
+      if (!arr.length) return 0;
+      const m = mean(arr);
+      return arr.reduce((acc, x) => acc + Math.pow(x - m, 2), 0) / arr.length;
+    }
+
+    function stdDev(arr) {
+      return Math.sqrt(variance(arr));
+    }
+
+    // ==========================================
+    // UI ヘルパー
+    // ==========================================
+    function setDialogue(speaker, htmlText, commands = []) {
+      const badge = document.getElementById('speakerBadge');
+      const textEl = document.getElementById('dialogueText');
+      const cmdEl = document.getElementById('commandArea');
+
+      if (speaker === 'creperion') {
+        badge.textContent = '🍓 クレペリオン';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full bg-[#FB7185] text-white text-xs sm:text-sm font-extrabold shadow-sm';
+      } else if (speaker === 'gyancrepe') {
+        badge.textContent = '🎲 ギャンクレペ';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full bg-[#F59E0B] text-white text-xs sm:text-sm font-extrabold shadow-sm';
+      } else {
+        badge.textContent = '📢 マキマキ案内';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full bg-[#4A2C2A] text-[#FDE047] text-xs sm:text-sm font-extrabold shadow-sm';
+      }
+
+      textEl.innerHTML = htmlText;
+      cmdEl.innerHTML = '';
+      commands.forEach(cmd => {
+        const btn = document.createElement('button');
+        btn.className = `cafe-btn px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm ${cmd.className || 'bg-[#FB7185] hover:bg-rose-400 text-white'}`;
+        btn.innerHTML = cmd.label;
+        btn.onclick = cmd.onClick;
+        cmdEl.appendChild(btn);
+      });
+    }
+
+    function wiggleChar(who) {
+      const el = document.getElementById(who === 'creperion' ? 'svgCreperionWrap' : 'svgGyancrepeWrap');
+      if (!el) return;
+      el.classList.remove('animate-wiggle');
+      void el.offsetWidth;
+      el.classList.add('animate-wiggle');
+    }
+
+    function pokeCharacter(who) {
+      wiggleChar(who);
+      if (who === 'creperion') {
+        setDialogue('creperion', 'くすぐったいペリ！いらっしゃいませ、スイーツラボ・マキマキへようこそペリ！');
+      } else {
+        setDialogue('gyancrepe', 'おいおい、つつくなぜギャン！オレのクレープも注文してみなギャン！');
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#F43F5E', '#F59E0B', '#10B981', '#3B82F6', '#A855F7', '#FDE047'];
+      for (let i = 0; i < 45; i++) {
+        const div = document.createElement('div');
+        div.className = 'confetti-piece';
+        div.style.left = Math.random() * 100 + 'vw';
+        div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        div.style.animationDelay = (Math.random() * 0.6) + 's';
+        div.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 3500);
+      }
+    }
+
+    function unlockStep(stepId) {
+      if (stepId > state.maxUnlocked) {
+        state.maxUnlocked = stepId;
+        renderNav();
+      }
+    }
+
+    // ==========================================
+    // ナビゲーション描画（ロックシステム対応）
+    // ==========================================
+    function renderNav() {
+      const nav = document.getElementById('stepNav');
+      nav.innerHTML = '';
+      STEPS.forEach(st => {
+        const btn = document.createElement('button');
+        const active = state.currentStep === st.id;
+        const unlocked = st.id <= state.maxUnlocked;
+
+        if (unlocked) {
+          btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+            active
+              ? 'bg-[#FDE047] text-[#4A2C2A] shadow scale-105'
+              : 'bg-[#6D4340] text-pink-100 hover:bg-[#85524E]'
+          }`;
+          btn.textContent = st.label;
+          btn.onclick = () => goToStep(st.id);
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#3A2220] text-slate-400 cursor-not-allowed opacity-70';
+          btn.textContent = `🔒 ${st.label}`;
+          btn.onclick = () => {
+            setDialogue('system', `「${st.label}」はまだロックされているよ！今のステップの問題に正解すると進めるようになるよ！`);
+          };
+        }
+        nav.appendChild(btn);
+      });
+    }
+
+    function goToStep(id) {
+      if (id > state.maxUnlocked) return;
+      state.currentStep = id;
+      renderNav();
+
+      const content = document.getElementById('stepContent');
+      content.classList.remove('animate-pop');
+      void content.offsetWidth;
+      content.classList.add('animate-pop');
+
+      if (id === 1) renderStep1();
+      else if (id === 2) renderStep2();
+      else if (id === 3) renderStep3();
+      else if (id === 4) renderStep4();
+      else if (id === 5) renderStep5();
+      else if (id === 6) renderLabMode();
+    }
+
+    // ==========================================
+    // STEP 1: 注文シミュレーション（データ表なし・ヒント少なめ）
+    // ==========================================
+    function renderStep1() {
+      const el = document.getElementById('stepContent');
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <span class="px-3 py-1 bg-pink-100 text-pink-800 font-extrabold text-xs rounded-full">Step 1：注文シミュレーション</span>
+          <span class="text-xs font-extrabold text-rose-700 bg-rose-100 px-3 py-1 rounded-full">🚃 電車の出発まであと 15 分！</span>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">確実に電車に乗るためには、どちらを注文する？</h2>
+        <p class="text-sm sm:text-base mb-4 leading-relaxed">
+          放課後、駅前の人気クレープ屋「スイーツラボ・マキマキ」に立ち寄りました。電車の出発まで<b>あと15分</b>しかありません！<br>
+          看板メニューの2種類を実際に注文してみて、提供時間（注文してから受け取るまでの時間）を比べてみよう！
+        </p>
+
+        <!-- 注文シミュレーション -->
+        <div class="bg-[#FFF8EC] border-2 border-amber-300 rounded-2xl p-4 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-extrabold text-base text-[#4A2C2A]">🛎️ クレープを注文してみよう！</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="orderCrepe('c', 1)" class="cafe-btn bg-[#FB7185] hover:bg-rose-400 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">🍓 クレペリオン注文</button>
+              <button onclick="orderCrepe('g', 1)" class="cafe-btn bg-[#F59E0B] hover:bg-amber-400 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">🎲 ギャンクレペ注文</button>
+              <button onclick="orderCrepe('both', 1)" class="cafe-btn bg-[#4A2C2A] hover:bg-[#6D4340] text-[#FDE047] font-extrabold px-3 py-1.5 rounded-xl text-xs">両方同時に注文</button>
+              <button onclick="orderCrepe('both', 5)" class="cafe-btn bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">5回まとめて注文</button>
+              <button onclick="resetStep1Sim()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2.5 py-1.5 rounded-xl">リセット</button>
+            </div>
+          </div>
+
+          <!-- 15分タイムラインバー -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div class="bg-white p-3.5 rounded-xl border-2 border-pink-200">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="font-extrabold text-sm text-pink-700">🍓 クレペリオン</span>
+                <span id="simCVal" class="text-sm font-extrabold text-slate-500">まだ注文していません</span>
+              </div>
+              <div class="relative h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="simCBar" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-1">
+                <span>0分</span><span>5分</span><span>10分</span><span class="text-rose-600">15分(発車)</span>
+              </div>
+              <div id="simCStatus" class="text-xs font-bold mt-1.5 min-h-[18px] text-slate-500">注文ボタンを押してみよう！</div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border-2 border-amber-200">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="font-extrabold text-sm text-amber-800">🎲 ギャンクレペ</span>
+                <span id="simGVal" class="text-sm font-extrabold text-slate-500">まだ注文していません</span>
+              </div>
+              <div class="relative h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="simGBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-1">
+                <span>0分</span><span>5分</span><span>10分</span><span class="text-rose-600">15分(発車)</span>
+              </div>
+              <div id="simGStatus" class="text-xs font-bold mt-1.5 min-h-[18px] text-slate-500">注文ボタンを押してみよう！</div>
+            </div>
+          </div>
+
+          <!-- リアルタイム・ドットプロット -->
+          <div class="bg-white rounded-xl border-2 border-amber-200 p-3">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-extrabold text-[#4A2C2A]">📊 これまでの注文結果（ドットプロット）</span>
+              <span id="simCountLabel" class="text-[11px] font-bold text-slate-500">クレペリオン: 0回 / ギャンクレペ: 0回</span>
+            </div>
+            <svg id="s1DotPlot" viewBox="0 0 520 125" class="w-full h-auto"></svg>
+          </div>
+        </div>
+
+        <!-- 選択エリア（シンプルな2択） -->
+        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4">
+          <h3 class="font-extrabold text-[#4A2C2A] mb-2">🤔 シミュレーションの結果を見て選ぼう！</h3>
+          <p class="text-sm font-bold text-slate-700 mb-3">
+            確実に15分後の電車に乗るためには、どちらを注文すればよいか？
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="answerStep1('creperion')" class="cafe-btn p-4 rounded-2xl bg-white border-2 border-pink-300 hover:bg-pink-100 font-extrabold text-base text-pink-700">
+              A. 🍓 クレペリオン
+            </button>
+            <button onclick="answerStep1('gyancrepe')" class="cafe-btn p-4 rounded-2xl bg-white border-2 border-amber-300 hover:bg-amber-100 font-extrabold text-base text-amber-800">
+              B. 🎲 ギャンクレペ
+            </button>
+          </div>
+          <div id="s1Feedback" class="mt-3 hidden"></div>
+        </div>
+      `;
+
+      updateStep1UI();
+      setDialogue(
+        'creperion',
+        '電車の出発まであと15分ペリ！まずは2種類のクレープを何回か注文してみて、提供時間の様子を確かめてみるペリ！',
+        state.maxUnlocked >= 2
+          ? [{ label: 'Step 2：平均値を計算へ ▶', onClick: () => goToStep(2) }]
+          : []
+      );
+    }
+
+    function orderCrepe(target, times) {
+      const cPool = [8, 9, 10, 11, 12];
+      const gPool = [5, 5, 10, 15, 15];
+
+      for (let i = 0; i < times; i++) {
+        if (target === 'c' || target === 'both') {
+          const val = cPool[Math.floor(Math.random() * cPool.length)];
+          state.s1Log.c.push(val);
+          state.s1Last.c = val;
+        }
+        if (target === 'g' || target === 'both') {
+          const val = gPool[Math.floor(Math.random() * gPool.length)];
+          state.s1Log.g.push(val);
+          state.s1Last.g = val;
+        }
+      }
+
+      if (target === 'c' || target === 'both') wiggleChar('creperion');
+      if (target === 'g' || target === 'both') wiggleChar('gyancrepe');
+
+      updateStep1UI();
+
+      if (target === 'c') {
+        setDialogue('creperion', `お待たせしました！今回は <b>${state.s1Last.c}分</b> でできたペリ！`);
+      } else if (target === 'g') {
+        setDialogue('gyancrepe', `ほらよっ！今回は <b>${state.s1Last.g}分</b> だったぜギャン！`);
+      } else {
+        setDialogue('system', `注文完了！ドットプロットに点が追加されたよ。何回か注文して2つの違いを観察してみよう！`);
+      }
+    }
+
+    function resetStep1Sim() {
+      state.s1Log = { c: [], g: [] };
+      state.s1Last = { c: null, g: null };
+      updateStep1UI();
+    }
+
+    function updateStep1UI() {
+      const cVal = state.s1Last.c;
+      const gVal = state.s1Last.g;
+
+      if (cVal !== null) {
+        document.getElementById('simCVal').innerHTML = `<span class="text-lg text-pink-600">${cVal}分</span>`;
+        document.getElementById('simCBar').style.width = `${Math.min(100, (cVal / 15) * 100)}%`;
+        document.getElementById('simCStatus').innerHTML = cVal < 15
+          ? '<span class="text-emerald-600">🚃 電車に間に合った！</span>'
+          : '<span class="text-rose-600">💦 15分ギリギリ…！</span>';
+      } else {
+        document.getElementById('simCVal').textContent = 'まだ注文していません';
+        document.getElementById('simCBar').style.width = '0%';
+        document.getElementById('simCStatus').textContent = '注文ボタンを押してみよう！';
+      }
+
+      if (gVal !== null) {
+        document.getElementById('simGVal').innerHTML = `<span class="text-lg text-amber-600">${gVal}分</span>`;
+        document.getElementById('simGBar').style.width = `${Math.min(100, (gVal / 15) * 100)}%`;
+        document.getElementById('simGStatus').innerHTML = gVal < 15
+          ? '<span class="text-emerald-600">🚃 電車に間に合った！</span>'
+          : '<span class="text-rose-600">💦 15分ギリギリ／乗り遅れ危機！</span>';
+      } else {
+        document.getElementById('simGVal').textContent = 'まだ注文していません';
+        document.getElementById('simGBar').style.width = '0%';
+        document.getElementById('simGStatus').textContent = '注文ボタンを押してみよう！';
+      }
+
+      document.getElementById('simCountLabel').textContent =
+        `クレペリオン: ${state.s1Log.c.length}回 / ギャンクレペ: ${state.s1Log.g.length}回`;
+
+      // ドットプロット描画
+      const svg = document.getElementById('s1DotPlot');
+      const mapX = v => 45 + (v / 16) * 440;
+      let html = `
+        <line x1="40" y1="52" x2="495" y2="52" stroke="#FBCFE8" stroke-width="2"/>
+        <line x1="40" y1="98" x2="495" y2="98" stroke="#FDE68A" stroke-width="2"/>
+        <text x="8" y="48" font-size="11" font-weight="bold" fill="#BE185D">🍓</text>
+        <text x="8" y="94" font-size="11" font-weight="bold" fill="#B45309">🎲</text>
+        <!-- 15分ライン -->
+        <line x1="${mapX(15)}" y1="10" x2="${mapX(15)}" y2="104" stroke="#E11D48" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="${mapX(15)}" y="11" font-size="10" text-anchor="middle" fill="#E11D48" font-weight="bold">15分</text>
+      `;
+
+      for (let t = 0; t <= 15; t += 5) {
+        const x = mapX(t);
+        html += `<line x1="${x}" y1="98" x2="${x}" y2="104" stroke="#94A3B8" stroke-width="1.5"/>`;
+        html += `<text x="${x}" y="118" font-size="10" text-anchor="middle" fill="#64748B" font-weight="bold">${t}分</text>`;
+      }
+
+      const drawDots = (arr, baseY, color) => {
+        const counts = {};
+        arr.forEach(v => {
+          counts[v] = (counts[v] || 0) + 1;
+          const stack = Math.min(counts[v], 6);
+          const cx = mapX(v);
+          const cy = baseY - (stack - 1) * 6.5;
+          html += `<circle cx="${cx}" cy="${cy}" r="4" fill="${color}" stroke="#FFFFFF" stroke-width="1"/>`;
+        });
+      };
+
+      drawDots(state.s1Log.c, 46, '#FB7185');
+      drawDots(state.s1Log.g, 92, '#F59E0B');
+      svg.innerHTML = html;
+    }
+
+    function answerStep1(choice) {
+      const fb = document.getElementById('s1Feedback');
+      fb.classList.remove('hidden');
+      if (choice === 'creperion') {
+        wiggleChar('creperion');
+        unlockStep(2);
+        fb.innerHTML = `
+          <div class="p-3.5 bg-emerald-100 border-2 border-emerald-400 rounded-xl text-emerald-900 text-sm font-bold animate-pop">
+            🎉 正解！<br>
+            クレペリオンは提供時間の<b>「散らばり」</b>が小さく、毎回15分以内に収まるから確実に電車に乗れるね！<br>
+            次のステップでは、過去5回のデータを使って詳しく調べてみよう！
+          </div>
+        `;
+        setDialogue(
+          'creperion',
+          '大正解ペリ！Step 2 が解放されたペリよ！次は過去5回のデータから、それぞれの<span class="kw">平均値</span>を計算してみるペリ！',
+          [{ label: 'Step 2：平均値を計算へ ▶', onClick: () => goToStep(2) }]
+        );
+      } else {
+        wiggleChar('gyancrepe');
+        fb.innerHTML = `
+          <div class="p-3.5 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 text-sm font-bold animate-pop">
+            💦 おしい！もう一度シミュレーションのグラフ（ドットプロット）をよく見て、「確実に」15分後の電車に乗れる方を選んでみよう！
+          </div>
+        `;
+        setDialogue('gyancrepe', 'へへっ、選んでくれたのは嬉しいけど、「確実に」乗れるかどうかもう一回考えてみなギャン！');
+      }
+    }
+
+    // ==========================================
+    // STEP 2: 過去5回のデータから平均値を計算
+    // ==========================================
+    function renderStep2() {
+      const el = document.getElementById('stepContent');
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <span class="px-3 py-1 bg-indigo-100 text-indigo-800 font-extrabold text-xs rounded-full">Step 2：平均値を計算</span>
+          <span class="text-xs font-bold text-slate-600">平均値 <span class="math-bar">x</span> = 合計 ÷ データの個数</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">過去5回の提供時間から「平均値」を計算しよう！</h2>
+        <p class="text-sm sm:text-base mb-4 leading-relaxed">
+          こちらが2種類のクレープの<b>過去5回の提供時間（分）</b>のデータだよ。<br>
+          それぞれの「合計」と<span class="kw">平均値</span>を計算して入力しよう！
+        </p>
+
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full text-center border-collapse rounded-xl overflow-hidden text-sm sm:text-base">
+            <thead>
+              <tr class="bg-[#4A2C2A] text-white">
+                <th class="p-2.5">メニュー</th>
+                <th class="p-2.5">1回目</th>
+                <th class="p-2.5">2回目</th>
+                <th class="p-2.5">3回目</th>
+                <th class="p-2.5">4回目</th>
+                <th class="p-2.5">5回目</th>
+                <th class="p-2.5 bg-pink-700">合計 (分)</th>
+                <th class="p-2.5 bg-indigo-700">平均値 (分)</th>
+              </tr>
+            </thead>
+            <tbody class="font-bold">
+              <tr class="bg-pink-50 border-b border-pink-200">
+                <td class="p-2.5 text-pink-700">🍓 クレペリオン</td>
+                <td class="p-2.5">8</td><td class="p-2.5">9</td><td class="p-2.5">10</td><td class="p-2.5">11</td><td class="p-2.5">12</td>
+                <td class="p-2 bg-pink-100"><input id="s2CSum" type="number" class="w-16 p-1.5 text-center border-2 border-pink-300 rounded-lg bg-white" placeholder="?"></td>
+                <td class="p-2 bg-indigo-50"><input id="s2CMean" type="number" class="w-16 p-1.5 text-center border-2 border-indigo-300 rounded-lg bg-white" placeholder="?"></td>
+              </tr>
+              <tr class="bg-amber-50">
+                <td class="p-2.5 text-amber-800">🎲 ギャンクレペ</td>
+                <td class="p-2.5">5</td><td class="p-2.5">5</td><td class="p-2.5">10</td><td class="p-2.5">15</td><td class="p-2.5">15</td>
+                <td class="p-2 bg-pink-100"><input id="s2GSum" type="number" class="w-16 p-1.5 text-center border-2 border-amber-300 rounded-lg bg-white" placeholder="?"></td>
+                <td class="p-2 bg-indigo-50"><input id="s2GMean" type="number" class="w-16 p-1.5 text-center border-2 border-indigo-300 rounded-lg bg-white" placeholder="?"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button onclick="checkStep2()" class="cafe-btn bg-[#FB7185] hover:bg-rose-400 text-white font-extrabold px-6 py-2.5 rounded-xl text-sm">
+          ✅ 答え合わせをする！
+        </button>
+
+        <div id="s2Feedback" class="mt-4 hidden"></div>
+      `;
+
+      setDialogue(
+        'creperion',
+        '5回分の提供時間を全部足した「合計」と、それを5で割った<span class="kw">平均値</span>を入力してみるペリ！',
+        state.maxUnlocked >= 3
+          ? [{ label: 'Step 3：偏差のナゾへ ▶', onClick: () => goToStep(3) }]
+          : []
+      );
+    }
+
+    function checkStep2() {
+      const cSumRaw = document.getElementById('s2CSum').value.trim();
+      const cMeanRaw = document.getElementById('s2CMean').value.trim();
+      const gSumRaw = document.getElementById('s2GSum').value.trim();
+      const gMeanRaw = document.getElementById('s2GMean').value.trim();
+
+      const fb = document.getElementById('s2Feedback');
+      fb.classList.remove('hidden');
+
+      if (cSumRaw === '' || cMeanRaw === '' || gSumRaw === '' || gMeanRaw === '') {
+        fb.innerHTML = `<div class="p-3 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 text-sm font-bold">💦 まだ空欄があるよ！4つの空欄すべてに数字を入力してね。</div>`;
+        return;
+      }
+
+      if (Number(cSumRaw) === 50 && Number(cMeanRaw) === 10 && Number(gSumRaw) === 50 && Number(gMeanRaw) === 10) {
+        wiggleChar('creperion');
+        wiggleChar('gyancrepe');
+        unlockStep(3);
+        fb.innerHTML = `
+          <div class="p-4 bg-emerald-100 border-2 border-emerald-400 rounded-xl text-emerald-900 text-sm font-bold animate-pop">
+            🎉 全問正解！<br>
+            なんと、クレペリオンもギャンクレペも<b>合計は50分、<span class="kw">平均値</span>は同じ「10分」</b>（しかも真ん中の<span class="kw">中央値</span>も同じ10分）なんだ！<br>
+            つまり、<span class="kw">代表値</span>（平均値や中央値）だけでは、2つの「散らばり具合」の違いを表せないことがわかったね！
+          </div>
+        `;
+        setDialogue(
+          'gyancrepe',
+          'なんと！オレもクレペリオンも<span class="kw">平均値</span>は同じ10分なんだぜギャン！じゃあ、どうやって「散らばり」を数値で表せばいいんだろうなギャン？Step 3へ進むぜギャン！',
+          [{ label: 'Step 3：偏差のナゾへ ▶', onClick: () => goToStep(3) }]
+        );
+      } else {
+        fb.innerHTML = `
+          <div class="p-3 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 text-sm font-bold">
+            💦 おしい！計算をもう一度たしかめてみよう！（平均値 ＝ 5回分の合計 ÷ 5 だよ）
+          </div>
+        `;
+        setDialogue('creperion', '足し算と割り算をもう一度ゆっくり確認してみるペリ！');
+      }
+    }
+
+    // ==========================================
+    // STEP 3: 偏差のナゾ（元のデータを表示＋4択）
+    // ==========================================
+    function renderStep3() {
+      const el = document.getElementById('stepContent');
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <span class="px-3 py-1 bg-amber-100 text-amber-800 font-extrabold text-xs rounded-full">Step 3：偏差のナゾ</span>
+          <span class="text-xs font-bold text-slate-600">偏差 = <span class="math-var">x</span> − <span class="math-bar">x</span></span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">平均との差（偏差）を計算してみよう！</h2>
+        <p class="text-sm sm:text-base mb-4 leading-relaxed">
+          散らばりを調べるために、各データ <span class="math-var">x</span> から<span class="kw">平均値</span>（10分）を引いた<span class="kw">偏差</span>（<span class="math-var">x</span> − 10）を計算しよう！上の行の「元のデータ」を見ながら空欄に入力してね。
+        </p>
+
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full text-center border-collapse rounded-xl overflow-hidden text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#4A2C2A] text-white">
+                <th class="p-2">メニュー</th>
+                <th class="p-2">項目</th>
+                <th class="p-2">1回目</th>
+                <th class="p-2">2回目</th>
+                <th class="p-2">3回目</th>
+                <th class="p-2">4回目</th>
+                <th class="p-2">5回目</th>
+                <th class="p-2 bg-rose-700">合計</th>
+              </tr>
+            </thead>
+            <tbody class="font-bold">
+              <!-- クレペリオン -->
+              <tr class="bg-pink-50 border-b border-pink-100">
+                <td rowspan="2" class="p-2 text-pink-700 border-r border-pink-200">🍓 クレペリオン</td>
+                <td class="p-2 text-slate-600">元のデータ (<span class="math-var">x</span>)</td>
+                <td class="p-2 text-base">8</td><td class="p-2 text-base">9</td><td class="p-2 text-base">10</td><td class="p-2 text-base">11</td><td class="p-2 text-base">12</td>
+                <td class="p-2 text-slate-500">50 (平均10)</td>
+              </tr>
+              <tr class="bg-white border-b-2 border-pink-300">
+                <td class="p-2 text-pink-700">偏差 (<span class="math-var">x</span> − 10)</td>
+                <td class="p-1.5"><input id="cDev0" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-pink-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="cDev1" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-pink-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="cDev2" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-pink-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="cDev3" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-pink-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="cDev4" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-pink-300 rounded-lg" placeholder="?"></td>
+                <td id="cDevSum" class="p-2 bg-rose-50 text-rose-700 text-lg">?</td>
+              </tr>
+              <!-- ギャンクレペ -->
+              <tr class="bg-amber-50 border-b border-amber-100">
+                <td rowspan="2" class="p-2 text-amber-800 border-r border-amber-200">🎲 ギャンクレペ</td>
+                <td class="p-2 text-slate-600">元のデータ (<span class="math-var">x</span>)</td>
+                <td class="p-2 text-base">5</td><td class="p-2 text-base">5</td><td class="p-2 text-base">10</td><td class="p-2 text-base">15</td><td class="p-2 text-base">15</td>
+                <td class="p-2 text-slate-500">50 (平均10)</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="p-2 text-amber-800">偏差 (<span class="math-var">x</span> − 10)</td>
+                <td class="p-1.5"><input id="gDev0" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-amber-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="gDev1" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-amber-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="gDev2" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-amber-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="gDev3" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-amber-300 rounded-lg" placeholder="?"></td>
+                <td class="p-1.5"><input id="gDev4" type="number" class="w-12 sm:w-14 p-1 text-center border-2 border-amber-300 rounded-lg" placeholder="?"></td>
+                <td id="gDevSum" class="p-2 bg-rose-50 text-rose-700 text-lg">?</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button onclick="checkStep3Inputs()" class="cafe-btn bg-[#FB7185] hover:bg-rose-400 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">
+            ✅ 偏差を判定＆合計する！
+          </button>
+          <button onclick="autoFillStep3()" class="cafe-btn bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-2.5 rounded-xl text-xs">
+            ヒント（自動で入力）
+          </button>
+        </div>
+
+        <!-- 発見後の4択問いかけ -->
+        <div id="s3Discovery" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 animate-pop">
+          <h3 class="font-extrabold text-indigo-900 mb-2">😲 なんと！どちらも偏差の合計が「0」になった！</h3>
+          <p class="text-sm font-bold text-slate-700 mb-3">
+            どんなデータでも<span class="kw">偏差</span>を全部足すと、プラスとマイナスが打ち消し合って<b>常に 0</b> になってしまうんだ！<br>
+            プラスとマイナスが打ち消し合うのを防いで散らばりを比べるには、どうすればいいと思う？
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="answerStep3Idea('square')" class="cafe-btn p-3 rounded-xl bg-white border-2 border-indigo-300 hover:bg-indigo-100 font-bold text-sm text-left">
+              A. 偏差をそれぞれ「2乗」する
+            </button>
+            <button onclick="answerStep3Idea('multiply')" class="cafe-btn p-3 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 font-bold text-sm text-left">
+              B. 偏差をすべて「10倍」する
+            </button>
+            <button onclick="answerStep3Idea('add10')" class="cafe-btn p-3 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 font-bold text-sm text-left">
+              C. 偏差に平均値「10」を足す
+            </button>
+            <button onclick="answerStep3Idea('div5')" class="cafe-btn p-3 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 font-bold text-sm text-left">
+              D. 偏差をデータの個数「5」で割る
+            </button>
+          </div>
+          <div id="s3IdeaFeedback" class="mt-3 hidden"></div>
+        </div>
+      `;
+
+      setDialogue(
+        'creperion',
+        '上の行の「元のデータ」から平均の10を引いた値（<span class="kw">偏差</span>）を入力して、合計を出してみるペリ！',
+        state.maxUnlocked >= 4
+          ? [{ label: 'Step 4：分散と標準偏差へ ▶', onClick: () => goToStep(4) }]
+          : []
+      );
+    }
+
+    function autoFillStep3() {
+      const cAns = [-2, -1, 0, 1, 2];
+      const gAns = [-5, -5, 0, 5, 5];
+      cAns.forEach((v, i) => document.getElementById(`cDev${i}`).value = v);
+      gAns.forEach((v, i) => document.getElementById(`gDev${i}`).value = v);
+    }
+
+    function checkStep3Inputs() {
+      const cAns = [-2, -1, 0, 1, 2];
+      const gAns = [-5, -5, 0, 5, 5];
+
+      let ok = true;
+      for (let i = 0; i < 5; i++) {
+        const cv = document.getElementById(`cDev${i}`).value.trim();
+        const gv = document.getElementById(`gDev${i}`).value.trim();
+        if (cv === '' || gv === '' || Number(cv) !== cAns[i] || Number(gv) !== gAns[i]) {
+          ok = false;
+        }
+      }
+
+      if (ok) {
+        document.getElementById('cDevSum').textContent = '0';
+        document.getElementById('gDevSum').textContent = '0';
+        document.getElementById('s3Discovery').classList.remove('hidden');
+        wiggleChar('creperion');
+        wiggleChar('gyancrepe');
+        setDialogue('gyancrepe', 'うわっ！オレの偏差もクレペリオンの偏差も、全部足したら「0」になっちまったぜギャン！プラスとマイナスが打ち消し合わないようにするには、どうすればいいと思うギャン？');
+      } else {
+        setDialogue('creperion', 'おっと、まだ空欄があるか、計算が違うところがあるペリ！「元のデータ − 10」だから、10より小さいとマイナスになるペリよ！');
+      }
+    }
+
+    function answerStep3Idea(choice) {
+      const fb = document.getElementById('s3IdeaFeedback');
+      fb.classList.remove('hidden');
+      if (choice === 'square') {
+        wiggleChar('creperion');
+        unlockStep(4);
+        fb.innerHTML = `
+          <div class="p-3.5 bg-emerald-100 border-2 border-emerald-400 rounded-xl text-emerald-900 text-sm font-bold animate-pop">
+            💡 大正解！！<br>
+            <span class="kw">偏差</span>をそれぞれ<b>2乗</b>すると、マイナスが消えてすべて「0以上」になるんだ！しかも平均から離れているほど2乗の値が大きくなるから、散らばり具合を数値でバッチリ比べられるよ！
+          </div>
+        `;
+        setDialogue(
+          'creperion',
+          '大正解ペリ！Step 4 が解放されたペリよ！その「偏差の2乗の平均値」こそが<span class="kw">分散</span>ペリ！さっそく見ていくペリ！',
+          [{ label: 'Step 4：分散と標準偏差へ ▶', onClick: () => goToStep(4) }]
+        );
+      } else if (choice === 'multiply') {
+        fb.innerHTML = `<div class="p-3 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 text-sm font-bold">💦 10倍してもプラスとマイナスの符号はそのままなので、足すとやっぱり「0」になっちゃうんだ！</div>`;
+      } else if (choice === 'add10') {
+        fb.innerHTML = `<div class="p-3 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 text-sm font-bold">💦 偏差に10を足すと元のデータに戻ってしまい、平均値と同じ結果（どちらも合計50）になっちゃうんだ！</div>`;
+      } else {
+        fb.innerHTML = `<div class="p-3 bg-rose-100 border-2 border-rose-400 rounded-xl text-rose-900 text-sm font-bold">💦 5で割ってもプラスとマイナスが打ち消し合うので、合計はやっぱり「0」になっちゃうんだ！</div>`;
+      }
+    }
+
+    // ==========================================
+    // STEP 4: 分散と標準偏差（応用公式なし・2ミッション）
+    // ==========================================
+    function renderStep4() {
+      const el = document.getElementById('stepContent');
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <span class="px-3 py-1 bg-rose-100 text-rose-800 font-extrabold text-xs rounded-full">Step 4：分散と標準偏差</span>
+          <span class="text-xs font-bold text-slate-600">分散 <span class="math-var">s</span>² と 標準偏差 <span class="math-var">s</span></span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">「分散」と「標準偏差」で散らばりを比べよう！</h2>
+
+        <!-- 計算表 -->
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full text-center border-collapse rounded-xl overflow-hidden text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#4A2C2A] text-white">
+                <th class="p-2.5">メニュー</th>
+                <th class="p-2.5">偏差の2乗 (<span class="math-var">x</span> − <span class="math-bar">x</span>)²</th>
+                <th class="p-2.5">合計</th>
+                <th class="p-2.5 bg-pink-700">分散 <span class="math-var">s</span>² (÷5)</th>
+                <th class="p-2.5 bg-indigo-700">標準偏差 <span class="math-var">s</span> (= √分散)</th>
+              </tr>
+            </thead>
+            <tbody class="font-bold">
+              <tr class="bg-pink-50 border-b border-pink-200">
+                <td class="p-2.5 text-pink-700">🍓 クレペリオン</td>
+                <td class="p-2.5">4, 1, 0, 1, 4</td>
+                <td class="p-2.5">10</td>
+                <td class="p-2.5 text-lg text-pink-700 bg-pink-100">2</td>
+                <td class="p-2.5 text-lg text-indigo-700 bg-indigo-50">√2 ≒ <b>1.41 分</b></td>
+              </tr>
+              <tr class="bg-amber-50">
+                <td class="p-2.5 text-amber-800">🎲 ギャンクレペ</td>
+                <td class="p-2.5">25, 25, 0, 25, 25</td>
+                <td class="p-2.5">100</td>
+                <td class="p-2.5 text-lg text-amber-800 bg-amber-100">20</td>
+                <td class="p-2.5 text-lg text-indigo-700 bg-indigo-50">√20 ≒ <b>4.47 分</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 標準偏差の視覚的比較バー -->
+        <div class="bg-[#FFF8EC] border-2 border-amber-200 rounded-2xl p-4 mb-5">
+          <div class="text-xs font-extrabold text-[#4A2C2A] mb-2">📏 平均10分を中心にした「±標準偏差」の幅を比べてみよう！</div>
+          <div class="space-y-2.5 text-xs font-bold">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-pink-700">🍓 クレペリオン（10 ± 1.41 分）</span>
+                <span class="text-slate-500">約 8.6分 〜 11.4分</span>
+              </div>
+              <div class="relative h-4 bg-white rounded-full border border-pink-200">
+                <div class="absolute top-0 bottom-0 bg-pink-400/75 rounded-full" style="left: 42.95%; width: 14.1%;"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-rose-700" style="left: 50%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-amber-800">🎲 ギャンクレペ（10 ± 4.47 分）</span>
+                <span class="text-slate-500">約 5.5分 〜 14.5分</span>
+              </div>
+              <div class="relative h-4 bg-white rounded-full border border-amber-200">
+                <div class="absolute top-0 bottom-0 bg-amber-400/80 rounded-full" style="left: 27.65%; width: 44.7%;"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-rose-700" style="left: 50%;"></div>
+              </div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 pt-0.5">
+              <span>0分</span><span>5分</span><span class="text-rose-600 font-extrabold">10分(平均)</span><span>15分</span><span>20分</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2つのミッション（両方クリアで Step 5 & ラボ解放） -->
+        <div class="space-y-4">
+          <!-- ミッション①：5択 -->
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="font-extrabold text-indigo-900 text-sm sm:text-base">🎯 ミッション①：単位を元に戻すには？</h3>
+              <span id="s4M1Badge" class="text-xs font-extrabold px-2 py-0.5 rounded-full ${state.s4Mission1 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">${state.s4Mission1 ? 'クリア！' : '未クリア'}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700 mb-3">
+              <span class="kw">分散</span>は偏差を2乗しているため、単位が<b>「分の2乗」</b>になってしまう。もとのデータと同じ<b>「分」</b>の単位に戻した<span class="kw">標準偏差</span>を求めるには、分散に対してどんな計算をすればよい？
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="answerStep4M1('div2')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-indigo-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">A. 分散を 2 で割る</button>
+              <button onclick="answerStep4M1('sqrt')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-indigo-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">B. 分散の正の平方根（√）をとる</button>
+              <button onclick="answerStep4M1('mul2')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-indigo-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">C. 分散をさらに 2 乗する</button>
+              <button onclick="answerStep4M1('divN')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-indigo-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">D. 分散をデータの個数で割る</button>
+              <button onclick="answerStep4M1('subMean')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-indigo-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left sm:col-span-2">E. 分散から平均値を引く</button>
+            </div>
+            <div id="s4M1Fb" class="mt-2.5 hidden"></div>
+          </div>
+
+          <!-- ミッション②：4択 -->
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="font-extrabold text-rose-900 text-sm sm:text-base">🎯 ミッション②：外れ値と分散・標準偏差</h3>
+              <span id="s4M2Badge" class="text-xs font-extrabold px-2 py-0.5 rounded-full ${state.s4Mission2 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">${state.s4Mission2 ? 'クリア！' : '未クリア'}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700 mb-3">
+              データの中に、他の値から極端に離れた値（<span class="kw">外れ値</span>）が1つだけ含まれていた場合、<span class="kw">分散</span>や<span class="kw">標準偏差</span>の値はどのようになる？
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="answerStep4M2('nochange')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-rose-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">A. 中央値と同じく、ほとんど影響を受けない</button>
+              <button onclick="answerStep4M2('smaller')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-rose-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">B. データの個数が増えるので、必ず小さくなる</button>
+              <button onclick="answerStep4M2('bigger')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-rose-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">C. 偏差の2乗が極端に大きくなるため、値も大きくなる</button>
+              <button onclick="answerStep4M2('zero')" class="cafe-btn bg-white border-2 border-slate-300 hover:bg-rose-100 p-2.5 rounded-xl font-bold text-xs sm:text-sm text-left">D. プラスとマイナスが打ち消し合って 0 になる</button>
+            </div>
+            <div id="s4M2Fb" class="mt-2.5 hidden"></div>
+          </div>
+        </div>
+      `;
+
+      updateStep4NextBtn();
+    }
+
+    function answerStep4M1(choice) {
+      const fb = document.getElementById('s4M1Fb');
+      fb.classList.remove('hidden');
+      if (choice === 'sqrt') {
+        state.s4Mission1 = true;
+        const badge = document.getElementById('s4M1Badge');
+        badge.textContent = 'クリア！';
+        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-white';
+        fb.innerHTML = `<div class="p-2.5 bg-emerald-100 border border-emerald-400 rounded-xl text-emerald-900 text-xs sm:text-sm font-bold">🎉 正解！2乗をもとに戻すには「正の平方根（√）」をとるんだ！これが<span class="kw">標準偏差</span>だよ！</div>`;
+        wiggleChar('creperion');
+        updateStep4NextBtn();
+      } else {
+        fb.innerHTML = `<div class="p-2.5 bg-rose-100 border border-rose-400 rounded-xl text-rose-900 text-xs sm:text-sm font-bold">💦 おしい！2乗された単位（分の2乗）を「分」に戻す計算をもう一度考えてみよう！</div>`;
+      }
+    }
+
+    function answerStep4M2(choice) {
+      const fb = document.getElementById('s4M2Fb');
+      fb.classList.remove('hidden');
+      if (choice === 'bigger') {
+        state.s4Mission2 = true;
+        const badge = document.getElementById('s4M2Badge');
+        badge.textContent = 'クリア！';
+        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-white';
+        fb.innerHTML = `<div class="p-2.5 bg-emerald-100 border border-emerald-400 rounded-xl text-emerald-900 text-xs sm:text-sm font-bold">🎉 正解！<span class="kw">外れ値</span>があると偏差の2乗が極端に大きくなるため、分散や標準偏差は外れ値の影響を受けやすいんだ！</div>`;
+        wiggleChar('gyancrepe');
+        updateStep4NextBtn();
+      } else {
+        fb.innerHTML = `<div class="p-2.5 bg-rose-100 border border-rose-400 rounded-xl text-rose-900 text-xs sm:text-sm font-bold">💦 おしい！外れ値は平均値から大きく離れているので、その「偏差の2乗」がどうなるか考えてみよう！</div>`;
+      }
+    }
+
+    function updateStep4NextBtn() {
+      if (state.s4Mission1 && state.s4Mission2) {
+        unlockStep(6); // Step 5 と 🧪 ラボ を同時解放
+        setDialogue(
+          'creperion',
+          '2つのミッションを両方クリアしたペリ！！これで「Step 5：確認テスト」と「🧪 自由実験ラボ」が解放されたペリよ！',
+          [
+            { label: 'Step 5：確認テストへ ▶', onClick: () => goToStep(5) },
+            { label: '🧪 ラボで実験する', onClick: () => goToStep(6), className: 'bg-[#4A2C2A] hover:bg-[#6D4340] text-[#FDE047]' }
+          ]
+        );
+      } else {
+        setDialogue(
+          'creperion',
+          'ボクの<span class="kw">標準偏差</span>は約1.41分、ギャンクレペは約4.47分！数字で見ると散らばりの違いが一目瞭然ペリ！下の2つのミッションを両方クリアして次へ進むペリよ！'
+        );
+      }
+    }
+
+    // ==========================================
+    // STEP 5: 確認テスト（Googleフォーム埋め込みスペース）
+    // ==========================================
+    function renderStep5() {
+      const el = document.getElementById('stepContent');
+      const trimmedUrl = GOOGLE_FORM_URL.trim();
+      let embedUrl = trimmedUrl;
+      if (embedUrl && !embedUrl.includes('embedded=true')) {
+        embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'embedded=true';
+      }
+
+      const formAreaHtml = embedUrl
+        ? `
+          <iframe src="${embedUrl}" class="w-full h-[560px] rounded-xl border-0 bg-white" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます…</iframe>
+          <div class="mt-2 text-right">
+            <a href="${trimmedUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-purple-700 underline hover:text-purple-900">
+              ↗ 別タブでフォームを開く
+            </a>
+          </div>
+        `
+        : `
+          <div id="googleFormSpace" class="bg-white rounded-xl border-2 border-dashed border-purple-300 min-h-[420px] flex flex-col items-center justify-center p-6 text-center">
+            <div class="text-4xl mb-2">📋</div>
+            <div class="font-extrabold text-purple-900 text-base mb-1">Googleフォーム埋め込みスペース</div>
+            <p class="text-xs text-slate-500">
+              コード内の <code class="bg-slate-100 px-1.5 py-0.5 rounded">const GOOGLE_FORM_URL = "";</code> にGoogleフォームのURLを貼り付けると、ここに自動で表示されます。
+            </p>
+          </div>
+        `;
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <span class="px-3 py-1 bg-purple-100 text-purple-800 font-extrabold text-xs rounded-full">Step 5：確認テスト</span>
+          <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">📝 Googleフォームで回答</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">マキマキ確認テストに挑戦しよう！</h2>
+        <p class="text-sm sm:text-base mb-4 leading-relaxed">
+          これまでの学習の総仕上げとして、確認テストに回答して送信しよう！送信できたら下の完了ボタンを押してね。
+        </p>
+
+        <!-- Googleフォーム埋め込みスペース -->
+        <div class="bg-[#FFF8EC] border-2 border-purple-200 rounded-2xl p-4 mb-4">
+          ${formAreaHtml}
+
+          <div class="mt-4 text-center">
+            <button onclick="markFormSubmitted()" class="cafe-btn bg-gradient-to-r from-[#FB7185] to-rose-500 hover:from-rose-400 hover:to-rose-500 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base">
+              ✅ Googleフォームを提出した！
+            </button>
+          </div>
+        </div>
+
+        <!-- 認定証＆復習ノート（提出後に表示） -->
+        <div id="certificateBox" class="${state.s5Submitted ? '' : 'hidden'} space-y-4 mb-2 animate-pop">
+          <div class="text-center bg-gradient-to-r from-amber-100 via-yellow-50 to-pink-100 border-4 border-amber-400 rounded-2xl p-5 shadow-md">
+            <div class="text-4xl mb-2">🏆🍓🎉</div>
+            <div class="text-xs font-extrabold text-amber-700 tracking-widest mb-1">CERTIFICATE</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">スイーツ・データ分析マイスター認定証</h3>
+            <p class="text-xs sm:text-sm font-bold text-amber-900 mb-3">
+              平均値・中央値・偏差・分散・標準偏差のすべてをマスターしたことを証します！
+            </p>
+            <button onclick="goToStep(6)" class="cafe-btn bg-[#4A2C2A] hover:bg-[#6D4340] text-[#FDE047] font-extrabold px-5 py-2.5 rounded-xl text-sm">
+              🧪 自由実験ラボで遊んでみる！
+            </button>
+          </div>
+
+          <div class="bg-white border-2 border-pink-200 rounded-2xl p-4">
+            <h4 class="text-base font-extrabold text-[#4A2C2A] mb-3">📖 マキマキ復習ノート（重要キーワードまとめ）</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 bg-pink-50 rounded-xl border border-pink-200"><span class="kw">代表値</span>：データ全体の特徴を1つの数値で表したもの（平均値・中央値・最頻値など）。</div>
+              <div class="p-3 bg-pink-50 rounded-xl border border-pink-200"><span class="kw">平均値</span> (<span class="math-bar">x</span>)：データの総和を個数で割った値。外れ値の影響を受けやすい。</div>
+              <div class="p-3 bg-blue-50 rounded-xl border border-blue-200"><span class="kw">中央値</span>：データを小さい順に並べたときの中央の値。外れ値の影響を受けにくい。</div>
+              <div class="p-3 bg-rose-50 rounded-xl border border-rose-200"><span class="kw">外れ値</span>：他の値から極端に離れた値。平均値や分散を大きく変えてしまう。</div>
+              <div class="p-3 bg-amber-50 rounded-xl border border-amber-200"><span class="kw">偏差</span> (<span class="math-var">x</span> − <span class="math-bar">x</span>)：各データから平均値を引いた差。全部足すと常に <b>0</b> になる。</div>
+              <div class="p-3 bg-amber-50 rounded-xl border border-amber-200"><span class="kw">分散</span> (<span class="math-var">s</span>²)：偏差の2乗の平均値。散らばりが大きいほど値も大きくなる。</div>
+              <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 sm:col-span-2"><span class="kw">標準偏差</span> (<span class="math-var">s</span>)：分散の正の平方根（√分散）。元のデータと同じ単位になり、散らばりを直感的に比べられる！</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setDialogue(
+        'creperion',
+        'いよいよ確認テストペリ！Googleフォームに回答して送信できたら、「✅ Googleフォームを提出した！」ボタンを押して認定証を受け取るペリよ！',
+        [{ label: '🧪 自由実験ラボを開く ▶', onClick: () => goToStep(6), className: 'bg-[#4A2C2A] hover:bg-[#6D4340] text-[#FDE047]' }]
+      );
+    }
+
+    function markFormSubmitted() {
+      state.s5Submitted = true;
+      const box = document.getElementById('certificateBox');
+      if (box) box.classList.remove('hidden');
+      launchConfetti();
+      wiggleChar('creperion');
+      wiggleChar('gyancrepe');
+      setDialogue(
+        'creperion',
+        '提出お疲れさまペリ！！「スイーツ・データ分析マイスター認定証」を贈るペリよ！よかったら最後に「🧪 自由実験ラボ」で好きなデータも分析してみるペリ！',
+        [{ label: '🧪 自由実験ラボへ ▶', onClick: () => goToStep(6), className: 'bg-[#4A2C2A] hover:bg-[#6D4340] text-[#FDE047]' }]
+      );
+    }
+
+    // ==========================================
+    // STEP 6: 自由実験ラボ
+    // ==========================================
+    function renderLabMode() {
+      const el = document.getElementById('stepContent');
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs rounded-full">🧪 自由実験ラボ</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setLabPreset([8,9,10,11,12])" class="text-xs bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold px-2.5 py-1 rounded-lg">🍓 クレペリオン</button>
+            <button onclick="setLabPreset([5,5,10,15,15])" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2.5 py-1 rounded-lg">🎲 ギャンクレペ</button>
+            <button onclick="setLabPreset([38,40,42,44,96])" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-2.5 py-1 rounded-lg">⚠️ 外れ値あり</button>
+            <button onclick="setLabPreset([9,3,4,10,10,5,7,9,10,3])" class="text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold px-2.5 py-1 rounded-lg">📝 漢字テストA組</button>
+          </div>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#4A2C2A] mb-2">スイーツラボ分析シミュレーター</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-3">好きな数値をカンマ（,）区切りで入力すると、リアルタイムで平均値・中央値・分散・標準偏差・ドットプロットを計算するよ！</p>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <input id="labInput" type="text" value="${state.labData.join(', ')}" oninput="updateLab()"
+            class="flex-1 min-w-[200px] p-2.5 border-2 border-amber-400 rounded-xl font-bold text-base bg-[#FFF8EC]"
+            placeholder="例: 8, 9, 10, 11, 12">
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-center">
+          <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-2.5">
+            <div class="text-xs font-bold text-pink-700">平均値 (<span class="math-bar">x</span>)</div>
+            <div id="labMean" class="text-xl font-extrabold text-pink-800">-</div>
+          </div>
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-2.5">
+            <div class="text-xs font-bold text-blue-700">中央値</div>
+            <div id="labMedian" class="text-xl font-extrabold text-blue-800">-</div>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-2.5">
+            <div class="text-xs font-bold text-amber-700">分散 (<span class="math-var">s</span>²)</div>
+            <div id="labVar" class="text-xl font-extrabold text-amber-800">-</div>
+          </div>
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-2.5">
+            <div class="text-xs font-bold text-indigo-700">標準偏差 (<span class="math-var">s</span>)</div>
+            <div id="labStd" class="text-xl font-extrabold text-indigo-800">-</div>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-slate-200 rounded-xl p-3 mb-4">
+          <svg id="labPlotSvg" viewBox="0 0 500 95" class="w-full h-auto"></svg>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-center border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#4A2C2A] text-white">
+                <th class="p-2">データ <span class="math-var">x</span></th>
+                <th class="p-2">偏差 (<span class="math-var">x</span> − <span class="math-bar">x</span>)</th>
+                <th class="p-2">偏差の2乗 (<span class="math-var">x</span> − <span class="math-bar">x</span>)²</th>
+              </tr>
+            </thead>
+            <tbody id="labTableBody" class="font-bold"></tbody>
+          </table>
+        </div>
+      `;
+
+      updateLab();
+      setDialogue('creperion', 'ここは自由実験ラボペリ！テストの点数や通学時間など、好きなデータを入れて<span class="kw">分散</span>や<span class="kw">標準偏差</span>がどう変わるか試してみるペリよ！');
+    }
+
+    function setLabPreset(arr) {
+      document.getElementById('labInput').value = arr.join(', ');
+      updateLab();
+    }
+
+    function updateLab() {
+      const raw = document.getElementById('labInput').value;
+      const nums = raw.split(/[,\s、]+/).filter(s => s !== '').map(s => Number(s)).filter(n => !isNaN(n) && isFinite(n));
+      if (nums.length === 0) return;
+
+      state.labData = nums;
+      const m = mean(nums);
+      const med = median(nums);
+      const v = variance(nums);
+      const s = stdDev(nums);
+
+      document.getElementById('labMean').textContent = m.toFixed(2);
+      document.getElementById('labMedian').textContent = med.toFixed(2);
+      document.getElementById('labVar').textContent = v.toFixed(2);
+      document.getElementById('labStd').textContent = s.toFixed(2);
+
+      const tbody = document.getElementById('labTableBody');
+      tbody.innerHTML = nums.map(x => {
+        const dev = x - m;
+        return `
+          <tr class="border-b border-slate-200 odd:bg-slate-50">
+            <td class="p-1.5">${x}</td>
+            <td class="p-1.5 ${dev >= 0 ? 'text-rose-600' : 'text-blue-600'}">${dev >= 0 ? '+' : ''}${dev.toFixed(2)}</td>
+            <td class="p-1.5 text-amber-700">${(dev * dev).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const svg = document.getElementById('labPlotSvg');
+      const minVal = Math.min(...nums);
+      const maxVal = Math.max(...nums);
+      const span = maxVal - minVal || 10;
+      const padMin = minVal - span * 0.1;
+      const padMax = maxVal + span * 0.1;
+      const mapX = x => 30 + ((x - padMin) / (padMax - padMin)) * 440;
+
+      let html = `<line x1="25" y1="65" x2="475" y2="65" stroke="#94A3B8" stroke-width="3"/>`;
+      const mx = mapX(m);
+      html += `<line x1="${mx}" y1="18" x2="${mx}" y2="65" stroke="#E11D48" stroke-width="2.5"/>`;
+      html += `<text x="${mx}" y="14" font-size="11" text-anchor="middle" fill="#E11D48" font-weight="bold">平均 ${m.toFixed(1)}</text>`;
+
+      nums.forEach(x => {
+        const cx = mapX(x);
+        html += `<circle cx="${cx}" cy="55" r="6" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>`;
+        html += `<text x="${cx}" y="82" font-size="10" text-anchor="middle" fill="#475569" font-weight="bold">${x}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    // ==========================================
+    // 初期化
+    // ==========================================
+    window.onload = function () {
+      goToStep(1);
+    };
+  </script>
+</body>
+</html>
