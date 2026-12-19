@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DATA LABO — 数字の裏側を見抜け！</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. デザインシステム（高校生向け・クリーン＆モダンライト基調）
+    ===================================================================== */
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-sub: #64748B;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --rose: #EF4444;
+      --rose-soft: #FEF2F2;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --font-jp: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-jp);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       2. スリム固定ヘッダー（アプリ名・STEP・Q1〜Q6クリア状況トラッカー）
+    ===================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 18px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo-mini {
+      font-family: var(--font-num);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: none;
+      border: none;
+    }
+    .logo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--indigo), var(--emerald));
+    }
+
+    .tracker {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tracker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      transition: all 0.2s ease;
+    }
+    .tracker-item .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      display: inline-block;
+    }
+    .tracker-item.current {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+    .tracker-item.current .dot {
+      background: var(--indigo);
+    }
+    .tracker-item.cleared {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: #065F46;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .step-label {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--indigo);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* =====================================================================
+       3. 共通レイアウト・カード・ボタン
+    ===================================================================== */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 18px 72px;
+    }
+
+    .fade-in { animation: fadeUp 0.26s ease forwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .step-head { margin-bottom: 16px; }
+    .step-eyebrow {
+      font-family: var(--font-num);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+    .step-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    /* シバ先生の吹き出し */
+    .shiba-chat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .shiba-avatar { width: 52px; height: 52px; flex-shrink: 0; }
+    .shiba-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      line-height: 1.55;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: #4338CA; }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { background: #059669; }
+    .btn-rose {
+      background: var(--rose);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+    .btn-rose:hover:not(:disabled) { background: #DC2626; }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: #1E293B; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: #F1F5F9; color: var(--text); }
+
+    /* =====================================================================
+       4. 4択クイズUI（正解するまで次へ進めない＋再挑戦フィードバック）
+    ===================================================================== */
+    .q-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      line-height: 1.45;
+      transition: all 0.18s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .choice-key {
+      font-family: var(--font-num);
+      font-size: 12px;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .choice-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 正解・不正解・フェードのスタイル */
+    .choice-btn.is-correct {
+      border: 2.5px solid var(--emerald);
+      background: var(--emerald-soft);
+      color: #065F46;
+      font-weight: 700;
+    }
+    .choice-btn.is-correct .choice-key { background: var(--emerald); color: #fff; }
+    .choice-btn.is-correct .choice-badge { background: var(--emerald); color: #fff; }
+
+    .choice-btn.is-wrong {
+      border: 2.5px solid var(--rose);
+      background: var(--rose-soft);
+      color: #991B1B;
+      opacity: 0.85;
+    }
+    .choice-btn.is-wrong.shake {
+      animation: shakeX 0.36s ease;
+    }
+    .choice-btn.is-wrong .choice-key { background: var(--rose); color: #fff; }
+    .choice-btn.is-wrong .choice-badge { background: var(--rose); color: #fff; }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.38;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      45% { transform: translateX(5px); }
+      68% { transform: translateX(-3px); }
+      85% { transform: translateX(2px); }
+    }
+
+    /* 判定バナー */
+    .judge-banner {
+      margin-top: 14px;
+      padding: 15px 18px;
+      border-radius: var(--radius-lg);
+      border: 2px solid transparent;
+    }
+    .judge-banner.ok {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #065F46;
+      animation: popBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .judge-banner.ng {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: #991B1B;
+      animation: fadeUp 0.2s ease forwards;
+    }
+    .judge-head {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .judge-desc {
+      margin-top: 4px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    @keyframes popBounce {
+      0% { opacity: 0; transform: scale(0.9) translateY(6px); }
+      65% { opacity: 1; transform: scale(1.02) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================================
+       5. グラフ・表・スライダー・SNS・広告・Googleフォーム専用エリア
+    ===================================================================== */
+    .table-wrap { overflow-x: auto; }
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: center;
+    }
+    table.mini-table th, table.mini-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+    }
+    table.mini-table th { background: var(--bg); color: var(--text-sub); font-weight: 700; }
+    table.mini-table td { font-family: var(--font-num); font-weight: 600; }
+
+    .two-col-table {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .two-col-table { grid-template-columns: 1fr 1fr; }
+    }
+
+    .svg-graph-box {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      overflow: hidden;
+    }
+    .svg-graph-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* スライダー */
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rose), #CBD5E1, var(--indigo));
+      outline: none;
+    }
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 5px;
+    }
+
+    /* STEP 2 スコア＆説明ボックス */
+    .score-bar-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .score-num { font-family: var(--font-num); font-size: 32px; font-weight: 800; line-height: 1; }
+    .meter-wrap { flex: 1; min-width: 150px; max-width: 250px; }
+    .meter-bar {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rose) 0%, #CBD5E1 50%, var(--indigo) 100%);
+    }
+    .meter-pin {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transform: translate(-50%, -50%);
+      transition: left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .info-callout {
+      background: var(--amber-soft);
+      border: 1.5px solid #FCD34D;
+      border-radius: var(--radius-lg);
+      padding: 12px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #92400E;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+    .toggle-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
+    .toggle-btn.on { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+    .toggle-btn.on .toggle-dot { background: var(--indigo); }
+
+    /* タブ・チップ */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+    .chip:hover { border-color: var(--indigo); color: var(--indigo); }
+    .chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+
+    /* SNSカード */
+    .sns-post {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      background: var(--surface);
+      margin-bottom: 16px;
+    }
+    .sns-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .sns-badge {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .sns-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    /* 広告バナー */
+    .ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .ad-card { border-radius: var(--radius-lg); padding: 16px 12px; color: #fff; text-align: center; }
+    .ad-card.a { background: linear-gradient(135deg, var(--indigo), #6366F1); }
+    .ad-card.b { background: linear-gradient(135deg, var(--emerald), #059669); }
+    .ad-num { font-family: var(--font-num); font-size: 34px; font-weight: 800; line-height: 1.1; margin: 4px 0; }
+
+    /* 今日の発見まとめカード */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 560px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .summary-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .summary-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .summary-num {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--indigo);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .summary-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .summary-text {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    /* Googleフォーム専用エリア */
+    .form-placeholder {
+      border: 2px dashed #CBD5E1;
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      padding: 34px 20px;
+      text-align: center;
+    }
+    .form-iframe {
+      width: 100%;
+      height: 640px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: #fff;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 固定ヘッダー（アプリ名・現在のSTEP・Q1〜Q6クリア状況トラッカー） -->
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="top-row">
+        <button class="logo-mini" onclick="goTo(0)">
+          <span class="logo-dot"></span> DATA LABO
+        </button>
+        <div class="tracker" id="tracker"></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="step-label" id="step-label">START</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="container">
+    <div id="app" class="fade-in"></div>
+  </main>
+
+  <script>
+    /* =====================================================================
+       ★ GoogleフォームのURL設定エリア ★
+       振り返り用GoogleフォームのURLを設定しています。
+    ===================================================================== */
+    const GOOGLE_FORM_URL = "https://forms.gle/PvGfKL1b9Ks1iWAk7";
+
+    /* =====================================================================
+       1. アプリの状態管理（全6問のクリア状態・間違い履歴・各STEP操作状態）
+    ===================================================================== */
+    const CORRECT_KEYS = { q1: 'B', q2: 'B', q3: 'B', q4: 'C', q5: 'B', q6: 'C' };
+
+    const state = {
+      screen: 0, // 0: OPENING, 1..4: STEP 1..4, 5: GOAL
+      // 各問題のクリア状態と、これまでに選んだ不正解キーの配列
+      cleared: { q1: false, q2: false, q3: false, q4: false, q5: false, q6: false },
+      wrongPicks: { q1: [], q2: [], q3: [], q4: [], q5: [], q6: [] },
+      lastWrong: { qId: null, key: null }, // 横揺れアニメーション用
+      // STEP 1
+      s1Plotted: false,
+      s1Count: 0,
+      s1Slider: 0, // -100 .. 100
+      // STEP 2（普段の高校生12人：投稿数1〜6回、いいね数10〜65件、関係スコア約 -0.05）
+      s2Base: [
+        { x: 1, y: 42 }, { x: 1, y: 24 }, { x: 2, y: 58 }, { x: 2, y: 18 },
+        { x: 3, y: 46 }, { x: 3, y: 28 }, { x: 4, y: 61 }, { x: 4, y: 14 },
+        { x: 5, y: 52 }, { x: 5, y: 22 }, { x: 6, y: 44 }, { x: 6, y: 26 }
+      ],
+      s2AddedExtreme: false, // 極端に高い1人（投稿28回・いいね280件）を追加しているか
+      s2MeanOn: false,
+      // STEP 4
+      s4Tab: 0 // 0: 100人全体, 1: アプリAだけ, 2: アプリBだけ
+    };
+
+    /* =====================================================================
+       2. シバ先生（オリジナルSVG・通常 / 考え中 / 驚き / 喜び の4表情）
+    ===================================================================== */
+    function shibaSVG(mood = 'normal') {
+      let eyes = '', mouth = '';
+      if (mood === 'normal') {
+        eyes = `<circle cx="38" cy="52" r="3.5" fill="#0F172A"/><circle cx="62" cy="52" r="3.5" fill="#0F172A"/>`;
+        mouth = `<path d="M44 63 Q50 68 56 63" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>`;
+      } else if (mood === 'thinking') {
+        eyes = `<circle cx="39" cy="50" r="3.3" fill="#0F172A"/><circle cx="63" cy="50" r="3.3" fill="#0F172A"/>`;
+        mouth = `<line x1="45" y1="65" x2="55" y2="64" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>`;
+      } else if (mood === 'surprised') {
+        eyes = `<circle cx="38" cy="51" r="4.8" fill="#fff" stroke="#0F172A" stroke-width="2"/><circle cx="38" cy="51" r="2" fill="#0F172A"/>
+                <circle cx="62" cy="51" r="4.8" fill="#fff" stroke="#0F172A" stroke-width="2"/><circle cx="62" cy="51" r="2" fill="#0F172A"/>`;
+        mouth = `<circle cx="50" cy="65" r="3.6" fill="#EF4444"/>`;
+      } else if (mood === 'happy') {
+        eyes = `<path d="M33 53 Q38 47 43 53" fill="none" stroke="#0F172A" stroke-width="2.7" stroke-linecap="round"/>
+                <path d="M57 53 Q62 47 67 53" fill="none" stroke="#0F172A" stroke-width="2.7" stroke-linecap="round"/>`;
+        mouth = `<path d="M43 62 Q50 70 57 62" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 100 100" class="shiba-avatar" aria-label="シバ先生">
+          <circle cx="50" cy="50" r="46" fill="#EEF2FF"/>
+          <path d="M24 44 L20 18 L43 30 Z" fill="#D97706"/>
+          <path d="M76 44 L80 18 L57 30 Z" fill="#D97706"/>
+          <ellipse cx="50" cy="55" rx="33" ry="29" fill="#F59E0B"/>
+          <path d="M24 60 Q30 47 43 54 Q50 49 57 54 Q70 47 76 60 Q73 82 50 82 Q27 82 24 60 Z" fill="#FFFBEB"/>
+          <circle cx="38" cy="52" r="8.5" fill="none" stroke="#0F172A" stroke-width="2"/>
+          <circle cx="62" cy="52" r="8.5" fill="none" stroke="#0F172A" stroke-width="2"/>
+          <line x1="46.5" y1="52" x2="53.5" y2="52" stroke="#0F172A" stroke-width="2"/>
+          ${eyes}
+          <ellipse cx="50" cy="58" rx="3.8" ry="2.6" fill="#0F172A"/>
+          ${mouth}
+        </svg>
+      `;
+    }
+
+    function shibaChat(text, mood = 'normal') {
+      return `
+        <div class="shiba-chat">
+          ${shibaSVG(mood)}
+          <div class="shiba-bubble">${text}</div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       3. 共通：4択クイズ（正解するまで次へ進めない・不正解は個別ロック）
+    ===================================================================== */
+    function renderQuizBlock(qId, title, choices, explainText) {
+      const isCleared = state.cleared[qId];
+      const wrongs = state.wrongPicks[qId];
+      const correctKey = CORRECT_KEYS[qId];
+
+      const btnsHtml = choices.map(c => {
+        const isWrongPicked = wrongs.includes(c.k);
+        const isJustWrong = state.lastWrong.qId === qId && state.lastWrong.key === c.k;
+        let cls = '';
+        let badge = '';
+        let disabled = false;
+
+        if (isCleared) {
+          disabled = true;
+          if (c.k === correctKey) {
+            cls = 'is-correct';
+            badge = `<span class="choice-badge">⭕ 正解</span>`;
+          } else if (isWrongPicked) {
+            cls = 'is-wrong is-dimmed';
+            badge = `<span class="choice-badge">❌ ちがうよ</span>`;
+          } else {
+            cls = 'is-dimmed';
+          }
+        } else if (isWrongPicked) {
+          disabled = true;
+          cls = `is-wrong ${isJustWrong ? 'shake' : ''}`;
+          badge = `<span class="choice-badge">❌ ちがうよ</span>`;
+        }
+
+        return `
+          <button class="choice-btn ${cls}" ${disabled ? 'disabled' : `onclick="pickChoice('${qId}','${c.k}')"`}>
+            <span class="choice-left">
+              <span class="choice-key">${c.k}</span>
+              <span>${c.t}</span>
+            </span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      let bannerHtml = '';
+      if (isCleared) {
+        bannerHtml = `
+          <div class="judge-banner ok">
+            <div class="judge-head">⭕ 正解！ Nice!</div>
+            <div class="judge-desc">${explainText}</div>
+          </div>
+        `;
+      } else if (wrongs.length > 0) {
+        bannerHtml = `
+          <div class="judge-banner ng">
+            <div class="judge-head">❌ おしい！もう一度考えてみよう</div>
+            <div class="judge-desc">残りの選択肢から選び直してみよう。</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="q-title">${title}</div>
+        <div class="choice-grid">${btnsHtml}</div>
+        ${bannerHtml}
+      `;
+    }
+
+    function pickChoice(qId, key) {
+      if (state.cleared[qId] || state.wrongPicks[qId].includes(key)) return;
+      if (key === CORRECT_KEYS[qId]) {
+        state.cleared[qId] = true;
+        state.lastWrong = { qId: null, key: null };
+      } else {
+        state.wrongPicks[qId].push(key);
+        state.lastWrong = { qId, key };
+      }
+      updateHeader();
+      render();
+    }
+
+    /* =====================================================================
+       4. ナビゲーション＆ヘッダー更新
+    ===================================================================== */
+    function getActiveQId() {
+      if (state.screen === 1) return 'q1';
+      if (state.screen === 2) return 'q2';
+      if (state.screen === 3) return state.cleared.q3 ? 'q4' : 'q3';
+      if (state.screen === 4) return state.cleared.q5 ? 'q6' : 'q5';
+      return null;
+    }
+
+    function goTo(screen) {
+      state.screen = screen;
+      state.lastWrong = { qId: null, key: null };
+      updateHeader();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeader() {
+      const fill = document.getElementById('progress-fill');
+      const label = document.getElementById('step-label');
+      const map = [
+        { pct: 0, text: 'START' },
+        { pct: 20, text: 'STEP 1/4' },
+        { pct: 45, text: 'STEP 2/4' },
+        { pct: 70, text: 'STEP 3/4' },
+        { pct: 90, text: 'STEP 4/4' },
+        { pct: 100, text: 'GOAL' }
+      ];
+      const cur = map[state.screen] || map[0];
+      fill.style.width = cur.pct + '%';
+      label.textContent = cur.text;
+
+      // Q1〜Q6 クリア状況トラッカー
+      const activeQ = getActiveQId();
+      const tracker = document.getElementById('tracker');
+      tracker.innerHTML = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((qId, idx) => {
+        if (state.cleared[qId]) {
+          return `<span class="tracker-item cleared">Q${idx + 1}⭕</span>`;
+        }
+        if (qId === activeQ) {
+          return `<span class="tracker-item current"><span class="dot"></span>Q${idx + 1}</span>`;
+        }
+        return `<span class="tracker-item"><span class="dot"></span>Q${idx + 1}</span>`;
+      }).join('');
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      app.classList.remove('fade-in');
+      void app.offsetWidth;
+      app.classList.add('fade-in');
+
+      if (state.screen === 0) renderOpening(app);
+      else if (state.screen === 1) renderStep1(app);
+      else if (state.screen === 2) renderStep2(app);
+      else if (state.screen === 3) renderStep3(app);
+      else if (state.screen === 4) renderStep4(app);
+      else renderGoal(app);
+    }
+
+    /* =====================================================================
+       5. OPENING画面
+    ===================================================================== */
+    function renderOpening(app) {
+      app.innerHTML = `
+        <div class="card" style="padding: 42px 24px; text-align: center;">
+          <div style="font-family:var(--font-num); font-size:12px; font-weight:800; letter-spacing:0.12em; color:var(--indigo); margin-bottom:8px;">
+            MATH I — DATA LABO
+          </div>
+          <h1 style="font-family:var(--font-num); font-size:40px; font-weight:800; letter-spacing:-0.03em; line-height:1.1; color:var(--text);">
+            DATA LABO
+          </h1>
+          <p style="font-size:18px; font-weight:800; color:var(--text); margin-top:6px;">
+            数字の裏側を見抜け！
+          </p>
+          <p style="font-size:14px; font-weight:500; color:var(--text-sub); margin-top:8px;">
+            SNSやニュースの数字、ホントに信じて大丈夫？
+          </p>
+
+          <div style="max-width:520px; margin:24px auto; text-align:left;">
+            ${shibaChat('こんにちは、シバ先生だよ！むずかしい計算はなし、直感だけで4つのデータ実験に挑戦してみよう。', 'happy')}
+          </div>
+
+          <button class="btn btn-primary" style="font-size:15px; padding:15px 36px;" onclick="goTo(1)">
+            ラボをスタートする →
+          </button>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       6. STEP 1：数字の表を「点のグラフ」に変えてみよう（Q1）
+    ===================================================================== */
+    const VIDEO_SLEEP = [
+      { id: 1, x: 15, y: 8.2 }, { id: 2, x: 30, y: 7.8 }, { id: 3, x: 45, y: 7.4 }, { id: 4, x: 50, y: 7.9 }, { id: 5, x: 60, y: 7.1 },
+      { id: 6, x: 75, y: 6.8 }, { id: 7, x: 80, y: 7.2 }, { id: 8, x: 90, y: 6.5 }, { id: 9, x: 100, y: 6.7 }, { id: 10, x: 110, y: 6.2 },
+      { id: 11, x: 120, y: 6.4 }, { id: 12, x: 130, y: 5.9 }, { id: 13, x: 140, y: 6.1 }, { id: 14, x: 150, y: 5.5 }, { id: 15, x: 160, y: 5.8 },
+      { id: 16, x: 170, y: 5.3 }, { id: 17, x: 180, y: 5.0 }, { id: 18, x: 195, y: 5.2 }, { id: 19, x: 210, y: 4.8 }, { id: 20, x: 225, y: 4.5 }
+    ];
+
+    const Q1_CHOICES = [
+      { k: 'A', t: '視聴時間が長い人ほど、睡眠時間が長くなる傾向がある' },
+      { k: 'B', t: '視聴時間が長い人ほど、睡眠時間が短くなる傾向がある' },
+      { k: 'C', t: '視聴時間と睡眠時間にはまったく関係がない' },
+      { k: 'D', t: '視聴時間が長い人ほど、テストの点数が高くなる' }
+    ];
+
+    const SLIDER_BASE = Array.from({ length: 24 }, (_, i) => {
+      const u = (i + 0.5) / 24;
+      const s = Math.sin(i * 12.9898) * 43758.5453;
+      return { u, v: s - Math.floor(s) };
+    });
+
+    function buildS1Svg(count) {
+      const w = 520, h = 250, pL = 54, pR = 20, pT = 20, pB = 42;
+      const toX = x => pL + (x / 240) * (w - pL - pR);
+      const toY = y => h - pB - ((y - 4) / 5) * (h - pT - pB);
+
+      let grid = '';
+      for (let x = 0; x <= 240; x += 60) {
+        const px = toX(x);
+        grid += `<line x1="${px}" y1="${pT}" x2="${px}" y2="${h - pB}" stroke="#F1F5F9" stroke-width="1"/>`;
+        grid += `<text x="${px}" y="${h - pB + 16}" text-anchor="middle" font-size="11" fill="#64748B" font-family="Plus Jakarta Sans">${x}</text>`;
+      }
+      for (let y = 4; y <= 9; y += 1) {
+        const py = toY(y);
+        grid += `<line x1="${pL}" y1="${py}" x2="${w - pR}" y2="${py}" stroke="#F1F5F9" stroke-width="1"/>`;
+        grid += `<text x="${pL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748B" font-family="Plus Jakarta Sans">${y}</text>`;
+      }
+
+      const dots = VIDEO_SLEEP.slice(0, count).map(d =>
+        `<circle cx="${toX(d.x)}" cy="${toY(d.y)}" r="5" fill="#4F46E5" opacity="0.9"/>`
+      ).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="視聴時間と睡眠時間の点のグラフ">
+          ${grid}
+          <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${h - pB}" stroke="#94A3B8" stroke-width="1.5"/>
+          <line x1="${pL}" y1="${h - pB}" x2="${w - pR}" y2="${h - pB}" stroke="#94A3B8" stroke-width="1.5"/>
+          <text x="${w - pR}" y="${h - 6}" text-anchor="end" font-size="11.5" font-weight="700" fill="#475569">ショート動画の視聴時間（分）→</text>
+          <text x="${pL + 6}" y="${pT + 10}" font-size="11.5" font-weight="700" fill="#475569">↑ 睡眠時間（時間）</text>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function buildSliderSvg(val) {
+      const w = 520, h = 190, pL = 40, pR = 20, pT = 16, pB = 30;
+      const r = val / 100;
+      const color = r <= -0.35 ? '#EF4444' : (r >= 0.35 ? '#4F46E5' : '#64748B');
+      const dots = SLIDER_BASE.map(p => {
+        const x = 10 + p.u * 80;
+        const targetY = r >= 0 ? (10 + p.u * 80) : (90 - p.u * 80);
+        const randY = 10 + p.v * 80;
+        const mix = Math.abs(r);
+        const y = randY * (1 - mix) + targetY * mix;
+        const px = pL + (x / 100) * (w - pL - pR);
+        const py = h - pB - (y / 100) * (h - pT - pB);
+        return `<circle cx="${px}" cy="${py}" r="4.5" fill="${color}" opacity="0.88"/>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="点の散らばりスライダー">
+          <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${h - pB}" stroke="#CBD5E1" stroke-width="1.5"/>
+          <line x1="${pL}" y1="${h - pB}" x2="${w - pR}" y2="${h - pB}" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="${w - pR}" y="${h - 8}" text-anchor="end" font-size="11" font-weight="700" fill="#64748B">横のデータ（低い ← → 高い）</text>
+          <text x="${pL + 6}" y="${pT + 10}" font-size="11" font-weight="700" fill="#64748B">↑ 縦のデータ</text>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function renderStep1(app) {
+      const cleared = state.cleared.q1;
+      const sliderVal = state.s1Slider;
+      const sliderLabel = sliderVal <= -35 ? '右下がり（片方が増えると、もう片方が減る）'
+        : (sliderVal >= 35 ? '右上がり（片方が増えると、もう片方も増える）' : 'バラバラ（関係なし）');
+
+      app.innerHTML = `
+        <div class="step-head">
+          <div class="step-eyebrow">STEP 01 — 表をグラフに変身</div>
+          <h2 class="step-title">数字の表を「点のグラフ」に変えてみよう</h2>
+        </div>
+
+        ${shibaChat(
+          cleared
+            ? 'その通り！表だとわかりにくい数字も、点にすると全体の流れが一目で見えるよね。'
+            : (state.s1Plotted ? 'おおっ、点が並んだね！全体の流れを見て、下のQ1に答えてみよう。' : '高校生20人分の「ショート動画の視聴時間」と「睡眠時間」の表だよ。まずは点のグラフに変身させてみよう！'),
+          cleared ? 'happy' : (state.s1Plotted ? 'surprised' : 'thinking')
+        )}
+
+        <div class="card">
+          ${!state.s1Plotted ? `
+            <div class="two-col-table" style="margin-bottom:16px;">
+              <div class="table-wrap">
+                <table class="mini-table">
+                  <tr><th>番号</th><th>視聴(分)</th><th>睡眠(時間)</th></tr>
+                  ${VIDEO_SLEEP.slice(0, 10).map(d => `<tr><th>${d.id}</th><td>${d.x}</td><td>${d.y.toFixed(1)}</td></tr>`).join('')}
+                </table>
+              </div>
+              <div class="table-wrap">
+                <table class="mini-table">
+                  <tr><th>番号</th><th>視聴(分)</th><th>睡眠(時間)</th></tr>
+                  ${VIDEO_SLEEP.slice(10, 20).map(d => `<tr><th>${d.id}</th><td>${d.x}</td><td>${d.y.toFixed(1)}</td></tr>`).join('')}
+                </table>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <button class="btn btn-primary" onclick="transformS1()">
+                ✨ 点のグラフに変身させる
+              </button>
+            </div>
+          ` : `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:13px; font-weight:700; color:var(--text-sub);">20人分の「視聴時間 × 睡眠時間」</span>
+              <button class="btn btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="resetS1()">表に戻す</button>
+            </div>
+            <div class="svg-graph-box" id="s1-svg-wrap" style="margin-bottom:18px;">
+              ${buildS1Svg(state.s1Count)}
+            </div>
+
+            ${renderQuizBlock(
+              'q1',
+              'Q1. グラフを見てみよう。視聴時間と睡眠時間にはどんな関係がありそう？',
+              Q1_CHOICES,
+              '点が右下がりに並んでいるね。表の数字を点に変えるだけで、2つのデータのつながりがパッと見えてくるよ！'
+            )}
+          `}
+        </div>
+
+        ${state.s1Plotted ? `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <span style="font-size:14px; font-weight:700;">グラフの散らばりスライダー</span>
+              <span id="s1-slider-label" style="font-size:12.5px; font-weight:700; color:var(--indigo);">${sliderLabel}</span>
+            </div>
+            <div class="svg-graph-box" id="s1-slider-wrap" style="margin-bottom:12px;">
+              ${buildSliderSvg(sliderVal)}
+            </div>
+            <input type="range" class="styled-range" min="-100" max="100" value="${sliderVal}" oninput="onS1Slider(this.value)" />
+            <div class="ticks">
+              <span>右下がり</span><span>バラバラ</span><span>右上がり</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="nav-footer">
+          <button class="btn btn-ghost" onclick="goTo(0)">← START</button>
+          <button class="btn ${cleared ? 'btn-emerald' : 'btn-dark'}" ${cleared ? '' : 'disabled'} onclick="goTo(2)">
+            ${cleared ? 'STEP 2 へ進む →' : 'Q1に正解すると進めます'}
+          </button>
+        </div>
+      `;
+    }
+
+    function resetS1() { state.s1Plotted = false; state.s1Count = 0; render(); }
+
+    function transformS1() {
+      state.s1Plotted = true;
+      state.s1Count = 0;
+      render();
+      const timer = setInterval(() => {
+        state.s1Count += 2;
+        if (state.s1Count >= VIDEO_SLEEP.length) {
+          state.s1Count = VIDEO_SLEEP.length;
+          clearInterval(timer);
+        }
+        const wrap = document.getElementById('s1-svg-wrap');
+        if (wrap) wrap.innerHTML = buildS1Svg(state.s1Count);
+      }, 45);
+    }
+
+    function onS1Slider(val) {
+      state.s1Slider = Number(val);
+      const wrap = document.getElementById('s1-slider-wrap');
+      if (wrap) wrap.innerHTML = buildSliderSvg(state.s1Slider);
+      const lbl = document.getElementById('s1-slider-label');
+      if (lbl) {
+        lbl.textContent = state.s1Slider <= -35 ? '右下がり（片方が増えると、もう片方が減る）'
+          : (state.s1Slider >= 35 ? '右上がり（片方が増えると、もう片方も増える）' : 'バラバラ（関係なし）');
+      }
+    }
+
+    /* =====================================================================
+       7. STEP 2：たった1人の「極端なデータ」で何が起きる？（Q2）
+    ===================================================================== */
+    const EXTREME_PERSON = { x: 28, y: 280, isExtreme: true };
+
+    const Q2_CHOICES = [
+      { k: 'A', t: '1人増えただけなので、全体のスコアはほとんど変わらない' },
+      { k: 'B', t: '極端に高いデータが1つ混ざるだけで、関係のスコアが大きく引っ張られてしまう' },
+      { k: 'C', t: 'データの数が増えるほど、必ずスコアは0に近づく' },
+      { k: 'D', t: 'バラバラだった普段の12人のデータも、実は強い関係があったとわかる' }
+    ];
+
+    function calcScore(pts) {
+      if (pts.length < 2) return 0;
+      const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+      const my = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+      let num = 0, dx2 = 0, dy2 = 0;
+      pts.forEach(p => { const dx = p.x - mx, dy = p.y - my; num += dx * dy; dx2 += dx * dx; dy2 += dy * dy; });
+      return (dx2 === 0 || dy2 === 0) ? 0 : num / Math.sqrt(dx2 * dy2);
+    }
+
+    function buildS2Svg(pts, showMean) {
+      const w = 520, h = 265, pL = 58, pR = 24, pT = 22, pB = 46;
+      const maxX = 30, maxY = 300;
+      const toX = x => pL + (x / maxX) * (w - pL - pR);
+      const toY = y => h - pB - (y / maxY) * (h - pT - pB);
+
+      let grid = '';
+      for (let x = 0; x <= 30; x += 5) {
+        const px = toX(x);
+        grid += `<line x1="${px}" y1="${pT}" x2="${px}" y2="${h - pB}" stroke="#F1F5F9" stroke-width="1"/>`;
+        grid += `<text x="${px}" y="${h - pB + 15}" text-anchor="middle" font-size="11" fill="#64748B" font-family="Plus Jakarta Sans">${x}</text>`;
+      }
+      for (let y = 0; y <= 300; y += 50) {
+        const py = toY(y);
+        grid += `<line x1="${pL}" y1="${py}" x2="${w - pR}" y2="${py}" stroke="#F1F5F9" stroke-width="1"/>`;
+        grid += `<text x="${pL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748B" font-family="Plus Jakarta Sans">${y}</text>`;
+      }
+
+      let meanLayer = '';
+      if (showMean && pts.length > 0) {
+        const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+        const my = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        const pmx = toX(mx), pmy = toY(my);
+        meanLayer = `
+          <rect x="${pmx}" y="${pT}" width="${w - pR - pmx}" height="${pmy - pT}" fill="rgba(16,185,129,0.10)"/>
+          <rect x="${pL}" y="${pmy}" width="${pmx - pL}" height="${h - pB - pmy}" fill="rgba(16,185,129,0.10)"/>
+          <rect x="${pL}" y="${pT}" width="${pmx - pL}" height="${pmy - pT}" fill="rgba(239,68,68,0.08)"/>
+          <rect x="${pmx}" y="${pmy}" width="${w - pR - pmx}" height="${h - pB - pmy}" fill="rgba(239,68,68,0.08)"/>
+          <line x1="${pmx}" y1="${pT}" x2="${pmx}" y2="${h - pB}" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="${pL}" y1="${pmy}" x2="${w - pR}" y2="${pmy}" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="4 4"/>
+        `;
+      }
+
+      const dots = pts.map(p => {
+        const px = toX(p.x), py = toY(p.y);
+        if (p.isExtreme) {
+          return `
+            <circle cx="${px}" cy="${py}" r="12" fill="rgba(239,68,68,0.18)"/>
+            <circle cx="${px}" cy="${py}" r="6.5" fill="#EF4444" stroke="#fff" stroke-width="2"/>
+            <text x="${px - 10}" y="${py + 4}" text-anchor="end" font-size="11.5" font-weight="800" fill="#DC2626">超バズりアカウント (28回, 280件)</text>
+          `;
+        }
+        return `<circle cx="${px}" cy="${py}" r="4.5" fill="#4F46E5" opacity="0.88"/>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="SNS投稿数といいね数のグラフ">
+          ${grid}
+          ${meanLayer}
+          <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${h - pB}" stroke="#94A3B8" stroke-width="1.5"/>
+          <line x1="${pL}" y1="${h - pB}" x2="${w - pR}" y2="${h - pB}" stroke="#94A3B8" stroke-width="1.5"/>
+          <text x="${(pL + w - pR) / 2}" y="${h - 6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">
+            1日のSNS投稿数（回）  低い ← ━━━ → 高い
+          </text>
+          <text x="${pL + 6}" y="${pT + 10}" font-size="11.5" font-weight="700" fill="#475569">
+            ↑ 1週間のいいね数（件） 高い
+          </text>
+          <text x="${pL + 6}" y="${h - pB - 6}" font-size="10.5" font-weight="700" fill="#94A3B8">
+            ↓ 低い
+          </text>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function renderStep2(app) {
+      const pts = state.s2AddedExtreme ? [...state.s2Base, EXTREME_PERSON] : state.s2Base;
+      const score = calcScore(pts);
+      const pinLeft = ((score + 1) / 2) * 100;
+      const cleared = state.cleared.q2;
+
+      app.innerHTML = `
+        <div class="step-head">
+          <div class="step-eyebrow">STEP 02 — 極端なデータのワナ</div>
+          <h2 class="step-title">たった1人の「極端なデータ」で何が起きる？</h2>
+        </div>
+
+        ${shibaChat(
+          cleared
+            ? '大正解！数字のスコアだけを見るとだまされちゃうから、必ずグラフの点の形も一緒にチェックしようね。'
+            : (state.s2AddedExtreme ? 'うわっ！たった1人足しただけで、関係のスコアが一気に跳ね上がったね！どうしてだと思う？' : '普段の高校生12人分のデータだよ。まずは下のボタンで「極端に高い1人」を追加して、スコアの変化を見てみよう！'),
+          cleared ? 'happy' : (state.s2AddedExtreme ? 'surprised' : 'thinking')
+        )}
+
+        <div class="card">
+          <div class="score-bar-box">
+            <div>
+              <div style="font-size:11.5px; font-weight:700; color:var(--text-sub);">関係のスコア（-1.00 〜 +1.00）</div>
+              <div class="score-num" style="color:${score >= 0.6 ? 'var(--rose)' : 'var(--text)'};">
+                ${score >= 0 ? '+' : ''}${score.toFixed(2)}
+              </div>
+            </div>
+            <div class="meter-wrap">
+              <div class="meter-bar"><div class="meter-pin" style="left:${pinLeft}%;"></div></div>
+              <div class="ticks"><span>-1.00</span><span>0（関係なし）</span><span>+1.00</span></div>
+            </div>
+          </div>
+
+          <div class="info-callout">
+            📌 追加するデータ：超バズった人気アカウント1人分（投稿数 28回・いいね数 280件 ＝ 横も縦も【極端に高いデータ】）
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <button class="btn ${state.s2AddedExtreme ? 'btn-rose' : 'btn-primary'}" style="padding:10px 18px; font-size:13px;" onclick="toggleS2Extreme()">
+              ${state.s2AddedExtreme ? '↩ 元の12人に戻す' : '＋ 極端に高いデータを1人追加する'}
+            </button>
+            <button class="toggle-btn ${state.s2MeanOn ? 'on' : ''}" onclick="toggleS2Mean()">
+              <span class="toggle-dot"></span> 平均のラインを表示
+            </button>
+          </div>
+
+          <div class="svg-graph-box" style="margin-bottom:18px;">
+            ${buildS2Svg(pts, state.s2MeanOn)}
+          </div>
+
+          ${renderQuizBlock(
+            'q2',
+            'Q2. 極端に高い1人のデータを追加して変化を見てみよう。この結果から言えることはどれ？',
+            Q2_CHOICES,
+            '普段の12人はバラバラなのに、極端に高い1人が混ざるだけでスコアが跳ね上がるんだ。数字だけでなくグラフの形も見るのが大事だよ！'
+          )}
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn btn-ghost" onclick="goTo(1)">← STEP 1</button>
+          <button class="btn ${cleared ? 'btn-emerald' : 'btn-dark'}" ${cleared ? '' : 'disabled'} onclick="goTo(3)">
+            ${cleared ? 'STEP 3 へ進む →' : 'Q2に正解すると進めます'}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleS2Extreme() { state.s2AddedExtreme = !state.s2AddedExtreme; render(); }
+    function toggleS2Mean() { state.s2MeanOn = !state.s2MeanOn; render(); }
+
+    /* =====================================================================
+       8. STEP 3：SNSのバズ投稿、ホントに原因？（Q3・Q4）
+    ===================================================================== */
+    const Q3_CHOICES = [
+      { k: 'A', t: 'フラペチーノを飲んだ人がついでに日焼け止めを買うから' },
+      { k: 'B', t: '暑くて日差しが強い季節になり、どちらも欲しくなる人が増えたから' },
+      { k: 'C', t: '日焼け止めを塗ると甘いものが飲みたくなるから' },
+      { k: 'D', t: 'まったくの偶然で、データに意味はない' }
+    ];
+
+    const Q4_CHOICES = [
+      { k: 'A', t: '図書館が増えると本のゴミがたくさん出るから' },
+      { k: 'B', t: 'ごみが多い地域に優先して図書館を建てるルールがあるから' },
+      { k: 'C', t: '住んでいる人の数が多い区ほど、ごみも図書館も多くなるから' },
+      { k: 'D', t: '図書館で勉強する人がごみを出しやすいから' }
+    ];
+
+    function renderStep3(app) {
+      const q3Cleared = state.cleared.q3;
+      const q4Cleared = state.cleared.q4;
+
+      app.innerHTML = `
+        <div class="step-head">
+          <div class="step-eyebrow">STEP 03 — SNSタイムライン検証</div>
+          <h2 class="step-title">SNSのバズ投稿、ホントに原因？</h2>
+        </div>
+
+        ${shibaChat(
+          q4Cleared
+            ? '2問ともバッチリ！一緒に増えているからといって、一方が原因とは限らないんだね。'
+            : (q3Cleared ? 'いい着眼点だね！次はニュース投稿のQ4に挑戦してみよう。' : 'SNSで流れてきそうな投稿だよ。見出しにだまされず、ホントの理由を見抜けるかな？'),
+          q4Cleared ? 'happy' : (q3Cleared ? 'normal' : 'thinking')
+        )}
+
+        <div class="sns-post">
+          <div class="sns-meta">
+            <span>@trend_buzz_jp ・ 12分前</span>
+            <span class="sns-badge">トレンド速報</span>
+          </div>
+          <div class="sns-title">
+            【速報】新作フラペチーノが売れると、日焼け止めもバカ売れ！フラペチーノを飲むと日焼けしやすくなるのかも…？
+          </div>
+          ${renderQuizBlock(
+            'q3',
+            'Q3. 2つの売上が同時に増えているホントの理由はどれ？',
+            Q3_CHOICES,
+            '裏に隠れた共通の理由（気温や日差し）があるんだ。2つの数字が一緒に増えても、直接の原因と結果とは限らないよ！'
+          )}
+        </div>
+
+        ${q3Cleared ? `
+          <div class="sns-post fade-in">
+            <div class="sns-meta">
+              <span>@tokyo_news_check ・ 1時間前</span>
+              <span class="sns-badge">ニュース投稿</span>
+            </div>
+            <div class="sns-title">
+              東京23区を調べたら「ごみの量が多い区」ほど「図書館の数も多い」と判明！ごみを増やせば図書館が増える？
+            </div>
+            ${renderQuizBlock(
+              'q4',
+              'Q4. どちらも増えているホントの理由はどれ？',
+              Q4_CHOICES,
+              'これも「人口の多さ」という共通の理由が隠れているよ。数字のつながりを見たら、裏にある別の理由を疑ってみよう！'
+            )}
+          </div>
+        ` : ''}
+
+        <div class="nav-footer">
+          <button class="btn btn-ghost" onclick="goTo(2)">← STEP 2</button>
+          <button class="btn ${q4Cleared ? 'btn-emerald' : 'btn-dark'}" ${q4Cleared ? '' : 'disabled'} onclick="goTo(4)">
+            ${q4Cleared ? 'STEP 4 へ進む →' : 'Q3・Q4に正解すると進めます'}
+          </button>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       9. STEP 4：広告の「69%」にだまされるな！（Q5・Q6）
+    ===================================================================== */
+    const Q5_CHOICES = [
+      { k: 'A', t: '使わなかった人の方が合格率が高いこと' },
+      { k: 'B', t: 'そもそもアプリAを使った人が13人しかおらず、人数がとても少ないこと' },
+      { k: 'C', t: '合格した人数より不合格の人数の方が多いこと' },
+      { k: 'D', t: '69%という計算自体が間違っていること' }
+    ];
+
+    const Q6_CHOICES = [
+      { k: 'A', t: '合格率が同じ69%なので、AもBもまったく同じ効果がある' },
+      { k: 'B', t: '使った人数が少ないアプリAの方が、レアで効果が高い' },
+      { k: 'C', t: '使った人が51人と多く、使わなかった人（33%）との合格率の差も大きいアプリB' },
+      { k: 'D', t: 'どちらも合格に影響しているとは言えない' }
+    ];
+
+    function renderStep4(app) {
+      const tab = state.s4Tab;
+      const q5Cleared = state.cleared.q5;
+      const q6Cleared = state.cleared.q6;
+
+      app.innerHTML = `
+        <div class="step-head">
+          <div class="step-eyebrow">STEP 04 — 広告の数字をチェック</div>
+          <h2 class="step-title">広告の「69%」にだまされるな！</h2>
+        </div>
+
+        <div class="ad-grid">
+          <div class="ad-card a">
+            <div style="font-size:12px; font-weight:700; opacity:0.9;">学習アプリ A</div>
+            <div class="ad-num">69%</div>
+            <div style="font-size:12px; font-weight:700;">使った人が合格！</div>
+          </div>
+          <div class="ad-card b">
+            <div style="font-size:12px; font-weight:700; opacity:0.9;">学習アプリ B</div>
+            <div class="ad-num">69%</div>
+            <div style="font-size:12px; font-weight:700;">使った人が合格！</div>
+          </div>
+        </div>
+
+        ${shibaChat(
+          q6Cleared
+            ? 'お見事！割合（%）の裏にある「人数」と「使わなかった人との差」までしっかり見抜けたね。'
+            : '受験生100人の調査データだよ。3つのタブを切り替えて、同じ「69%」の裏側を比べてみよう！',
+          q6Cleared ? 'happy' : 'thinking'
+        )}
+
+        <div class="card">
+          <div class="chip-row" style="margin-bottom:14px;">
+            <button class="chip ${tab === 0 ? 'active' : ''}" onclick="setS4Tab(0)">100人全体の内訳</button>
+            <button class="chip ${tab === 1 ? 'active' : ''}" onclick="setS4Tab(1)">アプリAだけ見る</button>
+            <button class="chip ${tab === 2 ? 'active' : ''}" onclick="setS4Tab(2)">アプリBだけ見る</button>
+          </div>
+
+          ${tab === 0 ? `
+            <div class="table-wrap" style="margin-bottom:18px;">
+              <table class="mini-table">
+                <tr><th colspan="2">アプリの使用状況</th><th>合格</th><th>不合格</th><th>合計</th></tr>
+                <tr><th rowspan="2">アプリA：有</th><th>アプリB：有</th><td>6人</td><td>1人</td><td>7人</td></tr>
+                <tr><th>アプリB：無</th><td>3人</td><td>3人</td><td>6人</td></tr>
+                <tr><th rowspan="2">アプリA：無</th><th>アプリB：有</th><td>29人</td><td>15人</td><td>44人</td></tr>
+                <tr><th>アプリB：無</th><td>13人</td><td>30人</td><td>43人</td></tr>
+                <tr><th colspan="2">合計</th><td>51人</td><td>49人</td><td>100人</td></tr>
+              </table>
+            </div>
+          ` : ''}
+
+          ${tab === 1 ? `
+            <div class="table-wrap" style="margin-bottom:18px;">
+              <table class="mini-table">
+                <tr><th>アプリA（100人中）</th><th>合格</th><th>不合格</th><th>合計人数</th><th>合格率</th></tr>
+                <tr><th>使った人</th><td>9人</td><td>4人</td><td style="color:var(--rose); font-weight:800;">13人</td><td style="color:var(--indigo); font-weight:800;">69%</td></tr>
+                <tr><th>使わなかった人</th><td>42人</td><td>45人</td><td>87人</td><td>48%</td></tr>
+              </table>
+            </div>
+          ` : ''}
+
+          ${tab === 2 ? `
+            <div class="table-wrap" style="margin-bottom:18px;">
+              <table class="mini-table">
+                <tr><th>アプリB（100人中）</th><th>合格</th><th>不合格</th><th>合計人数</th><th>合格率</th></tr>
+                <tr><th>使った人</th><td>35人</td><td>16人</td><td style="color:var(--emerald); font-weight:800;">51人</td><td style="color:var(--emerald); font-weight:800;">69%</td></tr>
+                <tr><th>使わなかった人</th><td>16人</td><td>33人</td><td>49人</td><td>33%</td></tr>
+              </table>
+            </div>
+          ` : ''}
+
+          ${renderQuizBlock(
+            'q5',
+            'Q5. アプリAの表を見てみよう。「69%が合格！」という広告をそのまま信じる前に気をつけるべき点は？',
+            Q5_CHOICES,
+            '割合（%）だけ見ると高く見えても、元の人数が13人だけだと少しの偶然で数字が大きく変わってしまうんだ！'
+          )}
+
+          ${q5Cleared ? `
+            <div class="fade-in" style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border);">
+              ${renderQuizBlock(
+                'q6',
+                'Q6. アプリAとアプリBの表を比べたとき、合格に大きく影響していそうなのはどっち？',
+                Q6_CHOICES,
+                '使った人数が多く、しかも「使った人（69%）」と「使わなかった人（33%）」の差がはっきり大きいアプリBの方が信頼できるね！'
+              )}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn btn-ghost" onclick="goTo(3)">← STEP 3</button>
+          <button class="btn ${q6Cleared ? 'btn-emerald' : 'btn-dark'}" ${q6Cleared ? '' : 'disabled'} onclick="goTo(5)">
+            ${q6Cleared ? 'GOAL へ進む →' : 'Q5・Q6に正解すると進めます'}
+          </button>
+        </div>
+      `;
+    }
+
+    function setS4Tab(t) { state.s4Tab = t; render(); }
+
+    /* =====================================================================
+       10. GOAL画面（クリア祝福・今日の発見まとめ・Googleフォーム専用エリア）
+    ===================================================================== */
+    const SUMMARY_POINTS = [
+      {
+        num: '01',
+        title: '表を「点のグラフ」で見る力',
+        desc: '数字の表だけではわかりにくい2つのデータのつながりも、点にして並べると全体の流れが一目で見える。'
+      },
+      {
+        num: '02',
+        title: '極端な1人のデータに注意',
+        desc: '普段のデータがバラバラでも、極端に高い（低い）データが1つ混ざるだけで全体のスコアは大きく引っ張られる。'
+      },
+      {
+        num: '03',
+        title: 'ホントの原因を見抜く視点',
+        desc: '2つの数字が一緒に増えていても、一方が原因とは限らない。裏に隠れた共通の理由がないか疑ってみよう。'
+      },
+      {
+        num: '04',
+        title: '割合（%）と「人数」をセットで見る',
+        desc: '「69%が合格！」のような割合だけを見ず、元の人数や使わなかった人との差まで確認することが大切。'
+      }
+    ];
+
+    function buildEmbedUrl(url) {
+      if (!url) return '';
+      if (url.includes('docs.google.com/forms')) {
+        return url.includes('embedded=true') ? url : url + (url.includes('?') ? '&' : '?') + 'embedded=true';
+      }
+      return url;
+    }
+
+    function renderGoal(app) {
+      const formUrl = GOOGLE_FORM_URL.trim();
+      const embedUrl = buildEmbedUrl(formUrl);
+
+      app.innerHTML = `
+        <div class="card" style="text-align:center; padding:32px 24px;">
+          <div style="font-family:var(--font-num); font-size:12px; font-weight:800; letter-spacing:0.12em; color:var(--emerald); margin-bottom:6px;">
+            ALL 6 MISSIONS CLEARED!
+          </div>
+          <h2 style="font-size:26px; font-weight:800; color:var(--text); margin-bottom:16px;">
+            🎉 全6問クリアおめでとう！
+          </h2>
+          <div style="max-width:540px; margin:0 auto; text-align:left;">
+            ${shibaChat('すごい！すべてのナゾを自力で見抜いたね。これからはSNSや広告の数字も、一歩引いて冷静に見られるはずだよ！', 'happy')}
+          </div>
+        </div>
+
+        <!-- 今日の発見まとめカード -->
+        <div class="card">
+          <h3 style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:14px;">
+            📌 今日の発見まとめ
+          </h3>
+          <div style="display:grid; gap:10px; margin-bottom:16px;">
+            ${SUMMARY_POINTS.map(p => `
+              <div style="display:flex; align-items:flex-start; gap:12px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-lg); padding:12px 14px;">
+                <span class="num" style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:var(--indigo); color:#fff; font-size:12px; font-weight:800; flex-shrink:0; margin-top:1px;">
+                  ${p.num}
+                </span>
+                <div>
+                  <div style="font-size:14px; font-weight:700; color:var(--text); margin-bottom:2px;">${p.title}</div>
+                  <div style="font-size:12.5px; color:var(--text-sub); line-height:1.5;">${p.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          ${shibaChat('この4つの視点を持っているだけで、ニュースやSNSのデータを見る目がグッとレベルアップするよ！', 'normal')}
+        </div>
+
+        <!-- Googleフォーム専用エリア -->
+        <div class="card">
+          <h3 style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:12px;">
+            📝 振り返りフォーム（Googleフォーム）
+          </h3>
+
+          ${formUrl ? `
+            <div style="margin-bottom:14px;">
+              <a href="${formUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%; font-size:14.5px; padding:14px 20px;">
+                📝 振り返りフォームを開く（別タブ） ↗
+              </a>
+              <p style="font-size:12.5px; color:var(--text-sub); text-align:center; margin-top:8px;">
+                画面内に表示されない場合は、上のボタンから開いて回答してね！
+              </p>
+            </div>
+            <iframe class="form-iframe" src="${embedUrl}" title="振り返りフォーム">読み込んでいます…</iframe>
+            <p style="font-size:12px; color:var(--text-sub); text-align:center; margin-top:8px;">
+              ※ フォームがうまく表示されないときは、上の「振り返りフォームを開く（別タブ）」ボタンを使ってね。
+            </p>
+          ` : `
+            <div class="form-placeholder">
+              <div style="font-size:28px; margin-bottom:8px;">📋</div>
+              <div style="font-size:14.5px; font-weight:700; color:var(--text); margin-bottom:6px;">
+                アンケート回答エリア（Googleフォーム）
+              </div>
+              <p style="font-size:13px; color:var(--text-sub);">
+                管理用メモ：コード内の <code style="background:#E2E8F0; padding:2px 6px; border-radius:4px; font-family:monospace;">GOOGLE_FORM_URL</code> にURLを貼り付けると、ここにフォームが表示されます
+              </p>
+            </div>
+          `}
+        </div>
+
+        <div style="text-align:center; margin-top:18px;">
+          <button class="btn btn-ghost" onclick="restartAll()">最初からもう一度体験する</button>
+        </div>
+      `;
+    }
+
+    function restartAll() {
+      state.cleared = { q1: false, q2: false, q3: false, q4: false, q5: false, q6: false };
+      state.wrongPicks = { q1: [], q2: [], q3: [], q4: [], q5: [], q6: [] };
+      state.lastWrong = { qId: null, key: null };
+      state.s1Plotted = false; state.s1Count = 0; state.s1Slider = 0;
+      state.s2AddedExtreme = false; state.s2MeanOn = false;
+      state.s4Tab = 0;
+      goTo(0);
+    }
+
+    window.onload = () => { updateHeader(); render(); };
+  </script>
+</body>
+</html>
